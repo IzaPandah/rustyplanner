@@ -34,7 +34,14 @@ cargo build --release
 
 Produces `planner.exe` and `planner-mcp.exe` in `target\release`. Keep them in the same folder. The CRT is linked statically.
 
-Tests: `cargo test --profile fast`, with `SLINT_EMIT_DEBUG_INFO=1` set (the UI tests need it).
+Tests. Slint allows one platform per process, so UI tests run one at a time:
+
+```powershell
+$env:SLINT_EMIT_DEBUG_INFO = 1   # set it before the first test build
+cargo test --profile fast -p planner-core -p planner-mcp
+cargo test --profile fast -p planner --lib
+cargo test --profile fast -p planner --test ui -- settings_work   # one test name from crates/app/tests/ui.rs
+```
 
 Installer: `powershell -File build.ps1`, requires [Inno Setup 6](https://jrsoftware.org/isinfo.php). Output in `dist`.
 
