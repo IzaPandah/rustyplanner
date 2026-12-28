@@ -968,7 +968,7 @@ fn bars_columns_and_attachments() {
     let files = ["note.md", "prova.py", "gioco.exe", "manca.txt"].map(file).join("\n");
     let (mut t, path) = open("barre", (1700, 1025), 1.0, |db| {
         let p = db.create_project("Casa", "x").unwrap();
-        db.apply(p, &format!("add root \"Impianto\"\nadd root \"Tetto\"\nset n1 files={}\nset n1 due=2027-01-05 prio=high", quote(&files)), ApplyOpts { actor: "x", agent: false, base_rev: None, dry_run: false }).unwrap();
+        db.apply(p, &format!("add root \"Impianto\"\nadd root \"Tetto\"\nset n1 files={}\nset n1 due=2027-01-05 prio=high\nset n2 files={}", quote(&files), quote(&file("prova.py"))), ApplyOpts { actor: "x", agent: false, base_rev: None, dry_run: false }).unwrap();
     });
 
     // Colonna sinistra: solo progetti.
@@ -1029,8 +1029,17 @@ fn bars_columns_and_attachments() {
         t.click_at(p, B::Left);
         t.pump(600);
     };
-    t.pick("Impianto");
-    t.click("Allegati");
+    // Dall'icona nella riga: doppio clic apre l'unico file, un clic mostra l'elenco.
+    let mut p = left(&t, "Allegati di Tetto");
+    (p.x, p.y) = (p.x + 9.0, p.y + 15.0);
+    t.click_at(p, B::Left);
+    t.click_at(p, B::Left);
+    t.pump(600);
+    assert!(t.ui.get_doc_open() && t.ui.get_doc_name().contains("prova.py"), "{}", t.msg());
+    t.key(Key::Escape);
+    assert!(!t.ui.get_doc_open());
+    t.click("Allegati di Impianto");
+    assert_eq!((t.ui.get_sel(), t.ui.get_panel_tab(), t.ui.get_files().row_count(), t.ui.get_doc_open()), (1, 2, 4, false));
     t.shot("66-allegati");
     double(&mut t, "Apri note.md");
     assert!(t.ui.get_doc_open(), "{}", t.msg());

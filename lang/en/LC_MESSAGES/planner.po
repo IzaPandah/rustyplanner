@@ -346,6 +346,9 @@ msgstr "Show in folder"
 msgid "Togli allegato"
 msgstr "Remove attachment"
 
+msgid "Allegati di {}"
+msgstr "Attachments of {}"
+
 msgid "Aggiungi file…"
 msgstr "Add files…"
 

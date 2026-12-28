@@ -417,6 +417,7 @@ impl App {
             overdue: n.overdue,
             soon: self.soon(n),
             who: s(&n.who),
+            files: n.files.lines().count() as i32,
         }
     }
 

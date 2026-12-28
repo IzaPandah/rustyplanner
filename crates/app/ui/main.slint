@@ -7,7 +7,7 @@ export { Theme }
 
 export struct Row {
     id: int, num: string, title: string, path: string, depth: int, kind: int, kids: bool, open: bool,
-    check: int, status: int, pct: float, prio: int, due: string, overdue: bool, soon: bool, who: string,
+    check: int, status: int, pct: float, prio: int, due: string, overdue: bool, soon: bool, who: string, files: int,
 }
 export struct Side { id: int, title: string, active: bool }
 /// Allegato: percorso intero, nome del file e cartella.
@@ -679,12 +679,26 @@ export component Main inherits Window {
                                             if root.edit-id != r.id && r.kind > 0: Icon { x: table.c-num + row.indent + 42px; size: 18px; source: Theme.kind-icon[r.kind]; tint: Theme.kind-color[r.kind]; }
                                             if root.edit-id != r.id: title := Label {
                                                 x: table.c-num + row.indent + (r.kind > 0 ? 64px : 44px);
-                                                width: table.c-title + table.c-num - self.x - 4px;
+                                                width: table.c-title + table.c-num - self.x - (r.files > 0 ? 28px : 4px);
                                                 height: 100%;
                                                 text: r.path == "" ? r.title : r.title + "   ‹ " + r.path;
                                                 font-weight: r.kids ? 600 : 400;
                                                 color: r.status == 4 || (r.status == 3 && Theme.done-style == 1) ? Theme.faint : Theme.text;
                                                 if r.status == 3 && Theme.done-style == 2: Rectangle { x: 0; y: parent.height / 2; width: min(title.width, title.preferred-width); height: 1px; background: Theme.dim; }
+                                                if r.files > 0: Rectangle {
+                                                    x: min(title.width, title.preferred-width) + 2px;
+                                                    width: 24px;
+                                                    height: 100%;
+                                                    accessible-role: button;
+                                                    accessible-label: @tr("Allegati di {}", r.title);
+                                                    accessible-action-default => { ft.clicked(); }
+                                                    Icon { size: 18px; source: @image-url("icons/description.svg"); tint: Theme.orange; }
+                                                    ft := TouchArea {
+                                                        mouse-cursor: pointer;
+                                                        clicked => { keys.focus(); root.act("select", r.id, ""); root.panel-tab = 2; }
+                                                        double-clicked => { if (r.files == 1) { root.act("file-open", 0, ""); } }
+                                                    }
+                                                }
                                             }
                                             if root.edit-id == r.id: LineEdit {
                                                 x: table.c-num + row.indent + 38px;
@@ -898,7 +912,7 @@ export component Main inherits Window {
                                     spacing: 6px;
                                     padding-right: 12px;
                                     padding-left: 6px;
-                                    VerticalLayout { alignment: center; Icon { size: 24px; source: @image-url("icons/description.svg"); tint: Theme.blue; } }
+                                    VerticalLayout { alignment: center; Icon { size: 24px; source: @image-url("icons/description.svg"); tint: Theme.orange; } }
                                     VerticalLayout {
                                         alignment: center;
                                         horizontal-stretch: 1;
