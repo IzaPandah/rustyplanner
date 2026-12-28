@@ -1,0 +1,226 @@
+// Un file di testo allegato: anteprima e modifica. I dati li prepara Rust (`files.rs`).
+import { ListView, TextEdit } from "std-widgets.slint";
+import { Btn, Icon, Label, Theme } from "parts.slint";
+
+/// Una riga dell'anteprima. Il codice ne ha una per ogni riga, così il numero sta sempre accanto alla sua.
+export struct DocRow {
+    // 0 testo, 1 titolo, 2 voce di elenco, 3 codice, 4 riga di tabella, 5 linea, 6 immagine
+    kind: int,
+    level: int,
+    marker: string,
+    quote: int,
+    text: styled-text,
+    cells: [styled-text],
+    // Prima e ultima riga di un pezzo di codice o di una tabella.
+    first: bool,
+    last: bool,
+    lang: string,
+    line: int,
+    picture: image,
+}
+
+component Line inherits HorizontalLayout {
+    in property <DocRow> r;
+    in property <int> i;
+    callback link(string);
+    callback copy(int);
+    property <length> size: root.r.kind == 1 ? Theme.fs * [2, 1.6, 1.35, 1.18, 1.08, 1][max(0, root.r.level - 1)] : Theme.fs + 1px;
+    property <bool> code: root.r.kind == 3;
+    padding-top: root.r.kind == 1 ? 14px : root.code || root.r.kind == 4 ? (root.r.first ? 8px : 0px) : root.r.kind == 2 ? 2px : 5px;
+    padding-bottom: root.r.kind == 1 ? 4px : root.code || root.r.kind == 4 ? (root.r.last ? 8px : 0px) : root.r.kind == 2 ? 2px : 5px;
+    padding-right: 26px;
+
+    // Il primo numero di un pezzo di codice salta la riga con il nome del linguaggio.
+    VerticalLayout { padding-top: root.code && root.r.first ? 32px : 0px; Text {
+        width: 46px * Theme.k;
+        text: root.r.line;
+        color: Theme.faint;
+        font-family: "Consolas";
+        font-size: Theme.fs - 1px;
+        horizontal-alignment: right;
+        vertical-alignment: root.r.kind == 1 ? center : top;
+    } }
+    Rectangle { width: 16px + (root.r.kind == 2 ? root.r.level * 22px : root.r.kind == 3 || root.r.kind >= 5 ? root.r.level * 24px : 0px); }
+    for q in root.r.quote: HorizontalLayout { padding-right: 12px; Rectangle { width: 3px; background: Theme.line; } }
+    if root.r.kind == 2 && (root.r.marker == "☐" || root.r.marker == "☑"): VerticalLayout {
+        width: 24px * Theme.k;
+        Icon { size: 18px * Theme.k; source: root.r.marker == "☑" ? @image-url("icons/check_circle.svg") : @image-url("icons/radio_button_unchecked.svg"); tint: root.r.marker == "☑" ? Theme.blue : Theme.dim; }
+    }
+    if root.r.kind == 2 && root.r.marker != "☐" && root.r.marker != "☑": Text { width: 24px * Theme.k; text: root.r.marker; color: Theme.dim; font-size: root.size; }
+    if root.r.kind <= 2: VerticalLayout {
+        horizontal-stretch: 1;
+        StyledText {
+            text: root.r.text;
+            default-color: root.r.quote > 0 ? Theme.dim : Theme.text;
+            default-font-size: root.size;
+            link-color: Theme.blue;
+            selectable: true;
+            link-clicked(l) => { root.link(l); }
+        }
+        if root.r.kind == 1 && root.r.level <= 2: Rectangle { height: 7px; Rectangle { y: 6px; height: 1px; background: Theme.line; } }
+    }
+    if root.code: Rectangle {
+        horizontal-stretch: 1;
+        background: Theme.panel;
+        border-top-left-radius: root.r.first ? Theme.r : 0px;
+        border-top-right-radius: root.r.first ? Theme.r : 0px;
+        border-bottom-left-radius: root.r.last ? Theme.r : 0px;
+        border-bottom-right-radius: root.r.last ? Theme.r : 0px;
+        VerticalLayout {
+            padding-left: 12px;
+            padding-right: 8px;
+            padding-bottom: root.r.last ? 8px : 0px;
+            if root.r.first: HorizontalLayout {
+                height: 32px;
+                Label { text: root.r.lang; color: Theme.dim; font-size: Theme.fs - 1px; horizontal-stretch: 1; }
+                Btn { icon: @image-url("icons/content_copy.svg"); icon-size: 16px; hint: @tr("Copia il codice"); clicked => { root.copy(root.i); } }
+            }
+            StyledText { text: root.r.text; default-font-family: "Consolas"; default-font-size: Theme.fs; default-color: Theme.text; selectable: true; }
+        }
+    }
+    if root.r.kind == 4: Rectangle {
+        horizontal-stretch: 1;
+        border-width: 1px;
+        border-color: Theme.line;
+        background: root.r.level == 1 ? Theme.panel : transparent;
+        HorizontalLayout {
+            for c in root.r.cells: Rectangle {
+                horizontal-stretch: 1;
+                preferred-width: 0px;
+                min-width: 0px;
+                VerticalLayout {
+                    padding: 6px;
+                    padding-left: 10px;
+                    StyledText { text: c; default-color: Theme.text; default-font-size: Theme.fs; link-color: Theme.blue; link-clicked(l) => { root.link(l); } }
+                }
+                Rectangle { x: parent.width - 1px; width: 1px; background: Theme.line; }
+            }
+        }
+    }
+    if root.r.kind == 5: Rectangle { horizontal-stretch: 1; height: 14px; Rectangle { height: 2px; background: Theme.line; } }
+    if root.r.kind == 6: VerticalLayout {
+        horizontal-stretch: 1;
+        if root.r.picture.width > 0: pic := Rectangle {
+            property <length> w: min(self.width, root.r.picture.width * 1px);
+            height: self.w * root.r.picture.height / max(1, root.r.picture.width);
+            Image { x: 0; width: pic.w; height: parent.height; source: root.r.picture; }
+        }
+        StyledText { text: root.r.text; default-color: Theme.dim; default-font-size: Theme.fs - 1px; link-color: Theme.blue; link-clicked(l) => { root.link(l); } }
+    }
+}
+
+export component Viewer inherits Rectangle {
+    in property <string> name;
+    in property <string> path;
+    in property <string> note;
+    in property <[DocRow]> rows;
+    in property <string> numbers;
+    in property <bool> locked;
+    in property <bool> dirty;
+    /// C'è una finestra di dialogo sopra: quando si chiude, i tasti tornano qui.
+    in property <bool> covered;
+    changed covered => { if (!root.covered) { keys.focus(); } }
+    in property <string> message;
+    in property <bool> message-error;
+    in-out property <string> text;
+    in-out property <bool> editing;
+    callback act(string, int, string);
+    background: #0f172a66;
+    TouchArea { }
+    keys := FocusScope {
+        init => { self.focus(); }
+        capture-key-pressed(e) => {
+            if (e.modifiers.control && !e.modifiers.alt && (e.text == "s" || e.text == "S")) { root.act("doc-save", 0, ""); return accept; }
+            if (e.text == Key.Escape) { root.act("doc-close", 0, ""); return accept; }
+            reject
+        }
+        Rectangle {
+            width: min(parent.width - 40px, 1100px * Theme.k);
+            height: parent.height - 40px;
+            background: Theme.bg;
+            border-radius: Theme.r * 1.6;
+            clip: true;
+            VerticalLayout {
+                Rectangle {
+                    height: 48px * max(1, Theme.k);
+                    background: Theme.panel;
+                    HorizontalLayout {
+                        padding: 8px;
+                        padding-left: 14px;
+                        spacing: 6px;
+                        VerticalLayout { alignment: center; Icon { source: @image-url("icons/description.svg"); tint: Theme.blue; } }
+                        Label { text: root.name + (root.dirty ? " •" : ""); font-weight: 700; horizontal-stretch: 1; min-width: 40px; }
+                        for t[i] in root.locked ? [@tr("Anteprima")] : [@tr("Anteprima"), @tr("documento" => "Modifica")]: Rectangle {
+                            property <bool> on: root.editing == (i == 1);
+                            border-radius: Theme.r;
+                            background: self.on ? Theme.sel : tt.has-hover ? Theme.hover : transparent;
+                            accessible-role: tab;
+                            accessible-label: @tr("Scheda {}", t);
+                            accessible-action-default => { tt.clicked(); }
+                            HorizontalLayout {
+                                padding-left: 10px;
+                                padding-right: 10px;
+                                spacing: 5px;
+                                VerticalLayout { alignment: center; Icon { size: 16px; source: i == 0 ? @image-url("icons/visibility.svg") : @image-url("icons/edit.svg"); tint: on ? Theme.blue : Theme.dim; } }
+                                Label { text: t; color: on ? Theme.blue : Theme.text; overflow: clip; }
+                            }
+                            tt := TouchArea { clicked => { root.editing = i == 1; root.act("doc-tab", i, ""); if (i == 0) { keys.focus(); } } }
+                        }
+                        Rectangle { width: 6px; }
+                        Btn { icon: @image-url("icons/save.svg"); hint: @tr("Salva il file (Ctrl+S)"); enabled: root.dirty && !root.locked; clicked => { root.act("doc-save", 0, ""); } }
+                        Btn { icon: @image-url("icons/output.svg"); hint: @tr("Apri con il programma di Windows"); clicked => { root.act("doc-outside", 0, ""); } }
+                        Btn { icon: @image-url("icons/close.svg"); hint: @tr("Chiudi il file"); clicked => { root.act("doc-close", 0, ""); } }
+                    }
+                }
+                Rectangle { height: 1px; background: Theme.line; }
+                if root.note != "": Rectangle { background: Theme.orange.with-alpha(0.14); VerticalLayout { padding: 7px; padding-left: 14px; Text { text: root.note; wrap: word-wrap; color: Theme.text; } } }
+                if !root.editing: view := ListView {
+                    vertical-stretch: 1;
+                    for r[i] in root.rows: Line {
+                        r: r;
+                        i: i;
+                        link(l) => { root.act("doc-link", 0, l); }
+                        copy(n) => { root.act("doc-copy", n, ""); }
+                    }
+                }
+                if root.editing: HorizontalLayout {
+                    vertical-stretch: 1;
+                    Rectangle {
+                        width: 56px * Theme.k;
+                        clip: true;
+                        background: Theme.panel;
+                        // Stesso carattere e stesso margine dell'editor (12px), così le righe combaciano.
+                        Text {
+                            x: 0;
+                            y: 12px + ed.content-y;
+                            width: parent.width - 10px;
+                            horizontal-alignment: right;
+                            text: root.numbers;
+                            color: Theme.faint;
+                            font-family: "Consolas";
+                            font-size: Theme.fs + 1px;
+                        }
+                    }
+                    ed := TextEdit {
+                        horizontal-stretch: 1;
+                        font-family: "Consolas";
+                        font-size: Theme.fs + 1px;
+                        wrap: no-wrap;
+                        text <=> root.text;
+                        init => { self.focus(); }
+                        edited => { root.act("doc-edited", 0, ""); }
+                    }
+                }
+                Rectangle { height: 1px; background: Theme.line; }
+                HorizontalLayout {
+                    height: 28px * Theme.k;
+                    padding-left: 14px;
+                    padding-right: 14px;
+                    spacing: 12px;
+                    Label { text: root.path; color: Theme.dim; font-size: Theme.fs - 1px; horizontal-stretch: 1; min-width: 40px; }
+                    Label { text: root.message; color: root.message-error ? Theme.red : Theme.dim; font-size: Theme.fs - 1px; min-width: 40px; }
+                }
+            }
+        }
+    }
+}

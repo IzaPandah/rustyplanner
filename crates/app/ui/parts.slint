@@ -1,0 +1,174 @@
+/// Colori e misure arrivano da Rust (`theme.rs`), secondo le impostazioni.
+export global Theme {
+    in property <color> bg: white;
+    /// Ruota dei colori, disegnata da Rust quando serve.
+    in property <image> wheel;
+    in property <color> text: #1f2937;
+    in property <color> dim: #64748b;
+    in property <color> faint: #94a3b8;
+    in property <color> line: #e2e8f0;
+    in property <color> panel: #f6f9fd;
+    in property <color> blue: #1667d9;
+    in property <color> on-blue: white;
+    in property <color> sel: #dbeafe;
+    in property <color> hover: #eef4fc;
+    in property <color> green: #16a34a;
+    in property <color> red: #dc2626;
+    in property <color> orange: #f59e0b;
+    out property <color> track: root.line;
+    out property <color> warn-text: root.orange.mix(root.text, 0.45);
+    /// Testo normale, altezza delle righe, angoli.
+    in property <length> fs: 13px;
+    in property <length> row: 34px;
+    in property <length> r: 6px;
+    /// Quanto allargare le misure pensate per il testo da 13.
+    out property <float> k: max(1, root.fs / 13px);
+    in property <string> note-font;
+    in property <bool> zebra;
+    in property <bool> guides;
+    in property <bool> strong-focus;
+    /// Attività finite: 0 normali, 1 sbiadite, 2 barrate.
+    in property <int> done-style;
+    out property <[string]> status: [@tr("Da fare"), @tr("In corso"), @tr("Bloccata"), @tr("Completata"), @tr("Annullata")];
+    in property <[color]> status-color: [#94a3b8, #2b8cee, #dc2626, #16a34a, #cbd5e1];
+    out property <[image]> status-icon: [@image-url("icons/radio_button_unchecked.svg"), @image-url("icons/timelapse.svg"), @image-url("icons/block.svg"), @image-url("icons/check_circle.svg"), @image-url("icons/cancel.svg")];
+    out property <[string]> prio: [@tr("Nessuna"), @tr("Bassa"), @tr("Media"), @tr("Alta"), @tr("Critica")];
+    in property <[color]> prio-bg: [#00000000, #dcfce7, #fdecc8, #fee2e2, #fca5a5];
+    in property <[color]> prio-fg: [#64748b, #15803d, #92580a, #c81e1e, #7f1010];
+    out property <[image]> prio-icon: [@image-url("icons/remove.svg"), @image-url("icons/keyboard_arrow_down.svg"), @image-url("icons/drag_handle.svg"), @image-url("icons/keyboard_arrow_up.svg"), @image-url("icons/keyboard_double_arrow_up.svg")];
+    out property <[string]> kind: [@tr("tipo" => "Attività"), @tr("Funzione"), @tr("Bug"), @tr("Test"), @tr("Documento")];
+    out property <[image]> kind-icon: [@image-url("icons/task_alt.svg"), @image-url("icons/extension.svg"), @image-url("icons/bug_report.svg"), @image-url("icons/science.svg"), @image-url("icons/description.svg")];
+    in property <[color]> kind-color: [#64748b, #7c3aed, #dc2626, #0891b2, #92580a];
+}
+
+export component Icon inherits Image {
+    in property <color> tint: Theme.text;
+    in property <length> size: 20px;
+    width: self.size;
+    height: self.size;
+    colorize: self.tint;
+}
+
+export component Label inherits Text {
+    color: Theme.text;
+    font-size: Theme.fs;
+    vertical-alignment: center;
+    overflow: elide;
+}
+
+/// Pulsante piatto con icona. `label` vuota: solo icona.
+export component Btn inherits Rectangle {
+    in property <image> icon;
+    in property <string> label;
+    in property <string> hint: label;
+    in property <bool> enabled: true;
+    in property <bool> active;
+    in property <color> tint: Theme.text;
+    in property <length> icon-size: 20px;
+    callback clicked <=> t.clicked;
+    height: max(32px, Theme.fs * 2);
+    min-width: 30px;
+    border-radius: Theme.r;
+    background: root.active ? Theme.sel : t.has-hover && root.enabled ? Theme.hover : transparent;
+    opacity: root.enabled ? 1 : 0.35;
+    accessible-role: button;
+    accessible-label: root.hint;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { t.clicked(); }
+    HorizontalLayout {
+        padding-left: 7px;
+        padding-right: 7px;
+        spacing: 7px;
+        alignment: center;
+        VerticalLayout {
+            alignment: center;
+            Icon { source: root.icon; tint: root.tint; size: root.icon-size; }
+        }
+        if root.label != "": Label { text: root.label; }
+    }
+    t := TouchArea { enabled: root.enabled; }
+}
+
+export component Bar inherits Rectangle {
+    in property <float> value;
+    in property <color> tint: Theme.green;
+    height: 8px;
+    border-radius: 4px;
+    background: Theme.track;
+    Rectangle {
+        x: 0;
+        width: parent.width * clamp(root.value, 0, 1);
+        border-radius: 4px;
+        background: root.tint;
+    }
+}
+
+export component Pill inherits Rectangle {
+    in property <string> text;
+    in property <color> fg: Theme.blue;
+    in property <image> icon;
+    background: Theme.sel;
+    border-radius: Theme.r;
+    height: max(22px, Theme.fs * 1.6);
+    property <length> gap: root.icon.width > 0 ? 17px : 0px;
+    width: l.preferred-width + 14px + root.gap;
+    if root.gap > 0px: Icon { x: 4px; source: root.icon; tint: root.fg; size: 16px; }
+    l := Label { x: 7px + root.gap; width: self.preferred-width; height: 100%; text: root.text; color: root.fg; font-size: Theme.fs - 1px; }
+}
+
+/// 0 vuota, 1 spuntata, 2 parziale.
+export component Check inherits Rectangle {
+    in property <int> state;
+    in property <string> label;
+    callback clicked <=> t.clicked;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    border-width: root.state == 0 ? 1.5px : 0px;
+    border-color: Theme.faint;
+    background: root.state == 0 ? Theme.bg : root.state == 1 ? Theme.blue : Theme.blue.mix(Theme.bg, 0.6);
+    accessible-role: checkbox;
+    accessible-label: root.label;
+    accessible-checked: root.state == 1;
+    accessible-action-default => { t.clicked(); }
+    if root.state != 0: Icon {
+        source: root.state == 1 ? @image-url("icons/check.svg") : @image-url("icons/remove.svg");
+        tint: Theme.on-blue;
+        size: 16px;
+    }
+    t := TouchArea { }
+}
+
+export component NavItem inherits Rectangle {
+    in property <image> icon;
+    in property <string> text;
+    in property <string> badge;
+    in property <bool> active;
+    callback clicked <=> t.clicked;
+    height: max(32px, Theme.fs * 2);
+    border-radius: Theme.r;
+    background: root.active ? Theme.sel : t.has-hover ? Theme.hover : transparent;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-action-default => { t.clicked(); }
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 8px;
+        spacing: 10px;
+        VerticalLayout { alignment: center; Icon { source: root.icon; } }
+        Label { text: root.text; horizontal-stretch: 1; }
+        if root.badge != "": VerticalLayout { alignment: center; Pill { text: root.badge; fg: white; background: Theme.red; } }
+    }
+    t := TouchArea { }
+}
+
+/// Etichetta di un campo del pannello, con la sua icona.
+export component Field inherits HorizontalLayout {
+    in property <image> icon;
+    in property <color> tint: Theme.dim;
+    in property <string> text;
+    width: 108px;
+    spacing: 6px;
+    VerticalLayout { alignment: center; Icon { source: root.icon; tint: root.tint; size: 18px; } }
+    Label { text: root.text; horizontal-stretch: 1; }
+}

@@ -1,0 +1,3 @@
+# Le librerie di Visual C++ vanno dentro i programmi: funzionano anche su un PC che non le ha.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

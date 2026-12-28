@@ -1,0 +1,1920 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# finestra: menu e barra
+
+msgid "File"
+msgstr "File"
+
+msgid "Nuovo progetto…"
+msgstr "New project…"
+
+msgid "Modifica progetto…"
+msgstr "Edit project…"
+
+msgid "Elimina progetto…"
+msgstr "Delete project…"
+
+msgid "Apri workspace…"
+msgstr "Open workspace…"
+
+msgid "Backup…"
+msgstr "Backup…"
+
+msgid "Esporta progetto"
+msgstr "Export project"
+
+msgid "Markdown…"
+msgstr "Markdown…"
+
+msgid "JSON…"
+msgstr "JSON…"
+
+msgid "Esci"
+msgstr "Exit"
+
+msgid "Modifica"
+msgstr "Edit"
+
+msgid "Nuova attività"
+msgstr "New task"
+
+msgid "Nuova sottoattività"
+msgstr "New subtask"
+
+msgid "Cerca"
+msgstr "Search"
+
+msgid "Visualizza"
+msgstr "View"
+
+msgid "Attività"
+msgstr "Tasks"
+
+msgid "Dashboard"
+msgstr "Dashboard"
+
+msgid "Proposte"
+msgstr "Proposals"
+
+msgid "Cronologia"
+msgstr "History"
+
+msgid "Espandi tutto"
+msgstr "Expand all"
+
+msgid "Comprimi tutto"
+msgstr "Collapse all"
+
+msgid "Aiuto"
+msgstr "Help"
+
+msgid "Collega un'AI (MCP)"
+msgstr "Connect an AI (MCP)"
+
+msgid "Informazioni"
+msgstr "About"
+
+msgid "Nuova"
+msgstr "New"
+
+msgid "Sottoattività"
+msgstr "Subtask"
+
+msgid "Elimina"
+msgstr "Delete"
+
+msgid "Annulla"
+msgstr "Undo"
+
+msgid "Ripeti"
+msgstr "Redo"
+
+msgid "Cerca attività…"
+msgstr "Search tasks…"
+
+msgid "Filtri"
+msgstr "Filters"
+
+msgid "Testo non salvato"
+msgstr "Unsaved text"
+
+msgid "Modifica in corso"
+msgstr "Editing"
+
+msgid "Salvato {}"
+msgstr "Saved {}"
+
+msgid "Riprova"
+msgstr "Retry"
+
+msgid "Scarta"
+msgstr "Discard"
+
+msgid "Scarta il testo non salvato"
+msgstr "Discard the unsaved text"
+
+# finestra: filtri e valori
+
+msgid "Stato"
+msgstr "Status"
+
+msgid "Tutti"
+msgstr "All"
+
+msgid "Tutte"
+msgstr "All"
+
+msgid "Da fare"
+msgstr "To do"
+
+msgid "In corso"
+msgstr "In progress"
+
+msgid "Bloccata"
+msgstr "Blocked"
+
+msgid "Completata"
+msgstr "Done"
+
+msgid "Annullata"
+msgstr "Cancelled"
+
+msgid "Priorità"
+msgstr "Priority"
+
+msgid "Nessuna"
+msgstr "None"
+
+msgid "Bassa"
+msgstr "Low"
+
+msgid "Media"
+msgstr "Medium"
+
+msgid "Alta"
+msgstr "High"
+
+msgid "Critica"
+msgstr "Critical"
+
+msgid "Assegnato"
+msgstr "Assignee"
+
+msgid "Tag"
+msgstr "Tags"
+
+msgid "Scadute"
+msgstr "Overdue"
+
+msgid "Azzera"
+msgstr "Clear"
+
+msgid "Funzione"
+msgstr "Feature"
+
+msgid "Bug"
+msgstr "Bug"
+
+msgid "Test"
+msgstr "Test"
+
+msgid "Documento"
+msgstr "Document"
+
+# finestra: pannelli
+
+msgid "Progetti"
+msgstr "Projects"
+
+msgid "Nuovo progetto"
+msgstr "New project"
+
+msgid "Impostazioni"
+msgstr "Settings"
+
+msgid "Non riesco a leggere questo workspace"
+msgstr "This workspace can't be read"
+
+msgid "Il file può essere rovinato. Non ho cancellato nulla: fanne una copia, poi apri un backup."
+msgstr "The file may be damaged. Nothing was deleted: make a copy of it, then open a backup."
+
+msgid "Apri un backup…"
+msgstr "Open a backup…"
+
+msgid "Nessun progetto"
+msgstr "No projects"
+
+msgid "Creane uno qui, oppure collega un'AI e fallo creare a lei."
+msgstr "Create one here, or connect an AI and let it create one."
+
+msgid "Collega un'AI"
+msgstr "Connect an AI"
+
+msgid "Chiudi scheda {}"
+msgstr "Close tab {}"
+
+msgid "Nuova scheda"
+msgstr "New tab"
+
+msgid "{} scaduta"
+msgstr "{} overdue"
+
+msgid "{} scadute"
+msgstr "{} overdue"
+
+msgid "Scadenza"
+msgstr "Due date"
+
+msgid "Rinomina"
+msgstr "Rename"
+
+msgid "Mostra nell'albero"
+msgstr "Show in tree"
+
+msgid "Comprimi {}"
+msgstr "Collapse {}"
+
+msgid "Espandi {}"
+msgstr "Expand {}"
+
+msgid "Fatta: {}"
+msgstr "Done: {}"
+
+msgid "Ancora nessuna attività. Premi «Nuova» per iniziare."
+msgstr "No tasks yet. Click “New” to get started."
+
+msgid "Cronologia di {}"
+msgstr "History of {}"
+
+msgid "Ultime 300 modifiche. Annullarne una ne scrive una nuova: la storia non si perde."
+msgstr "Last 300 changes. Undoing one adds a new change, so no history is lost."
+
+msgid "rev {}"
+msgstr "rev {}"
+
+msgid "annullata"
+msgstr "undone"
+
+msgid "Proposte degli agenti"
+msgstr "Agent proposals"
+
+msgid "Modifiche ed eliminazioni di voci esistenti, aggiunte di più di 50 voci, nuovi progetti e voci sotto attività finite aspettano il tuo sì."
+msgstr "Edits and deletions of existing tasks, additions of more than 50 tasks, new projects and tasks added under finished work wait for your approval."
+
+msgid "Nessuna proposta in attesa."
+msgstr "No pending proposals."
+
+msgid "Il piano è cambiato dopo questa proposta. L'elenco qui sotto è già aggiornato."
+msgstr "The plan has changed since this proposal. The list below is already up to date."
+
+msgid "Mostra le modifiche"
+msgstr "Show changes"
+
+msgid "Approva"
+msgstr "Approve"
+
+msgid "Rifiuta"
+msgstr "Reject"
+
+msgid "Copia questo testo nel file mcp.json di LM Studio, o nella configurazione MCP del tuo client. L'AI lavora anche con questa finestra chiusa."
+msgstr "Copy this text into LM Studio's mcp.json file, or into your client's MCP configuration. The AI can work even when this window is closed."
+
+msgid "Copia"
+msgstr "Copy"
+
+msgid "Opzioni da aggiungere in args: \"--read-only\" toglie le modifiche, \"--project\", \"P1\" limita l'AI a un solo progetto. Con un modello cloud, ciò che l'AI legge viene inviato al suo fornitore."
+msgstr "Options to add in args: \"--read-only\" turns off editing, \"--project\", \"P1\" limits the AI to a single project. With a cloud model, whatever the AI reads is sent to its provider."
+
+msgid "Workspace"
+msgstr "Workspace"
+
+msgid "Apri un altro…"
+msgstr "Open another…"
+
+msgid "Proprietà"
+msgstr "Details"
+
+msgid "Dipendenze"
+msgstr "Dependencies"
+
+msgid "Allegati"
+msgstr "Files"
+
+msgid "Titolo"
+msgstr "Title"
+
+msgid "Descrizione"
+msgstr "Description"
+
+msgid "Tipo"
+msgstr "Type"
+
+msgid "Assegnato a"
+msgstr "Assignee"
+
+msgid "gg/mm/aaaa"
+msgstr "dd/mm/yyyy"
+
+msgid "Scegli la data"
+msgstr "Pick a date"
+
+msgid "ui, core"
+msgstr "ui, core"
+
+msgid "ID per l'AI: n{}"
+msgstr "ID for the AI: n{}"
+
+msgid "Questa attività dipende da:"
+msgstr "This task depends on:"
+
+msgid "Togli dipendenza {}"
+msgstr "Remove dependency {}"
+
+msgid "ID o titolo, es. n7"
+msgstr "ID or title, e.g. n7"
+
+msgid "Aggiungi"
+msgstr "Add"
+
+msgid "Collegamenti a file sul PC, non copie. Doppio clic per aprire."
+msgstr "Links to files on this PC, not copies. Double-click to open."
+
+msgid "Mostra nella cartella"
+msgstr "Show in folder"
+
+msgid "Togli allegato"
+msgstr "Remove attachment"
+
+msgid "Aggiungi file…"
+msgstr "Add files…"
+
+msgid "Mese precedente"
+msgstr "Previous month"
+
+msgid "Mese successivo"
+msgstr "Next month"
+
+msgid "Giorno {}"
+msgstr "Day {}"
+
+msgid "Oggi"
+msgstr "Today"
+
+# finestra: riquadri
+
+msgid "Avanzamento progetto"
+msgstr "Project progress"
+
+msgid "Riepilogo piani"
+msgstr "Plan summary"
+
+msgid "Nessuna attività."
+msgstr "No tasks."
+
+msgid "Apri il piano {}"
+msgstr "Open plan {}"
+
+msgid "Attività per priorità"
+msgstr "Tasks by priority"
+
+msgid "Scadenze"
+msgstr "Due dates"
+
+msgid "Nessuna scadenza aperta."
+msgstr "No upcoming due dates."
+
+msgid "Vai a {}"
+msgstr "Go to {}"
+
+# finestra: domande
+
+msgid "Modifica progetto"
+msgstr "Edit project"
+
+msgid "Nome"
+msgstr "Name"
+
+msgid "Descrizione (facoltativa)"
+msgstr "Description (optional)"
+
+msgid "Eliminare il progetto?"
+msgstr "Delete this project?"
+
+msgid "«{}» sparisce dall'elenco con le sue {} attività. Puoi ripristinarlo con Annulla finché non chiudi il planner."
+msgstr "“{}” will be removed from the list along with its tasks ({}). You can restore it with Undo until you close the planner."
+
+msgid "RustyPlanner: planner locale per progetti software. I dati restano in un file sul tuo PC. Icone: Material Icons di Google (MUI), licenza Apache 2.0. Codice: github.com/IzaPandah/rustyplanner, licenza GPL-3.0."
+msgstr "RustyPlanner: local planner for software projects. Your data stays in a file on your PC. Icons: Google Material Icons (MUI), Apache 2.0 license. Source: github.com/IzaPandah/rustyplanner, GPL-3.0 license."
+
+msgid "Questo testo è cambiato mentre scrivevi"
+msgstr "This text changed while you were typing"
+
+msgid "La voce non esiste più"
+msgstr "This task no longer exists"
+
+msgid "C'è del testo non salvato"
+msgstr "You have unsaved text"
+
+msgid "Un'AI o un'altra finestra l'ha modificato. Quale versione tieni?"
+msgstr "An AI or another window edited it. Which version do you want to keep?"
+
+msgid "È stata eliminata mentre ci scrivevi. Ecco il tuo testo: copialo se ti serve."
+msgstr "It was deleted while you were typing. Here is your text: copy it if you need it."
+
+msgid "Non riesco a salvarlo."
+msgstr "It can't be saved."
+
+msgid "Non riesco a salvarlo: {}"
+msgstr "It can't be saved: {}"
+
+msgid "Il tuo testo"
+msgstr "Your text"
+
+msgid "Il testo salvato adesso"
+msgstr "The text saved now"
+
+msgid "Tieni l'altro"
+msgstr "Keep theirs"
+
+msgid "Tieni il mio"
+msgstr "Keep mine"
+
+msgid "Chiudi"
+msgstr "Close"
+
+msgid "Chiudi e perdi il testo"
+msgstr "Close and lose the text"
+
+msgid "Torna al planner"
+msgstr "Back to planner"
+
+msgid "Crea"
+msgstr "Create"
+
+msgid "Salva"
+msgstr "Save"
+
+# stessa parola, altra traduzione: il contesto lo usa solo Slint
+
+msgctxt "dialogo"
+msgid "Annulla"
+msgstr "Cancel"
+
+msgctxt "tipo"
+msgid "Attività"
+msgstr "Task"
+
+# giorni del calendario
+
+# app/src/lib.rs
+
+msgid "utente"
+msgstr "user"
+
+msgid "primo livello"
+msgstr "top level"
+
+msgid "Nessuna attività trovata."
+msgstr "No tasks found."
+
+msgid "Primi {} risultati: restringi la ricerca."
+msgstr "First {} results: narrow your search."
+
+msgid "1 risultato"
+msgstr "1 result"
+
+msgid "{} risultati"
+msgstr "{} results"
+
+msgid "Overview"
+msgstr "Overview"
+
+msgid "{}   (+{} operazioni)"
+msgstr "{}   (+{} operations)"
+
+msgid "Completate"
+msgstr "Done"
+
+msgid "Bloccate"
+msgstr "Blocked"
+
+msgid "ELIMINA {} · crea {} · altre modifiche {}"
+msgstr "DELETE {} · create {} · other changes {}"
+
+msgid "Elimina {}"
+msgstr "Delete {}"
+
+msgid "Crea {}"
+msgstr "Create {}"
+
+msgid "… e altre {} righe"
+msgstr "… and {} more lines"
+
+msgid "Progetto vuoto, senza attività."
+msgstr "Empty project, no tasks."
+
+msgid "Non applicabile adesso: {}"
+msgstr "Can't be applied right now: {}"
+
+msgid "{} propone il nuovo progetto {}"
+msgstr "{} proposes the new project {}"
+
+msgid "{} propone modifiche a {}"
+msgstr "{} proposes changes to {}"
+
+msgid "Proposta {} sulla rev {}"
+msgstr "Proposal {} based on rev {}"
+
+msgid "Testo non salvato scartato"
+msgstr "Unsaved text discarded"
+
+msgid "Pronto"
+msgstr "Ready"
+
+msgid "crea prima un progetto"
+msgstr "create a project first"
+
+msgid "Eliminata «{}». Ctrl+Z per annullare."
+msgstr "Deleted “{}”. Press Ctrl+Z to undo."
+
+msgid "Modifica annullata"
+msgstr "Change undone"
+
+msgid "Modifica ripetuta"
+msgstr "Change redone"
+
+msgid "Annullata con la rev {}"
+msgstr "Undone in rev {}"
+
+msgid "la proposta è cambiata: rileggila prima di approvare"
+msgstr "the proposal has changed: read it again before approving"
+
+msgid "Proposta applicata: {}"
+msgstr "Proposal applied: {}"
+
+msgid "Proposta rifiutata"
+msgstr "Proposal rejected"
+
+msgid "Gennaio"
+msgstr "January"
+
+msgid "Febbraio"
+msgstr "February"
+
+msgid "Marzo"
+msgstr "March"
+
+msgid "Aprile"
+msgstr "April"
+
+msgid "Maggio"
+msgstr "May"
+
+msgid "Giugno"
+msgstr "June"
+
+msgid "Luglio"
+msgstr "July"
+
+msgid "Agosto"
+msgstr "August"
+
+msgid "Settembre"
+msgstr "September"
+
+msgid "Ottobre"
+msgstr "October"
+
+msgid "Novembre"
+msgstr "November"
+
+msgid "Dicembre"
+msgstr "December"
+
+msgid "nessuna attività trovata per «{}»"
+msgstr "no task found for “{}”"
+
+msgid "«{}» trova più attività: usa l'ID, tipo n7"
+msgstr "“{}” matches several tasks: use the ID, like n7"
+
+msgid "file non trovato: {}"
+msgstr "file not found: {}"
+
+msgid "Esplora file: {}"
+msgstr "File Explorer: {}"
+
+msgid "Progetto eliminato. «Annulla» nella barra lo ripristina."
+msgstr "Project deleted. “Undo” in the toolbar restores it."
+
+msgid "Configurazione copiata negli appunti"
+msgstr "Configuration copied to the clipboard"
+
+msgid "c'è del testo non salvato: salvalo o scartalo prima di cambiare workspace"
+msgstr "there is unsaved text: save or discard it before switching workspace"
+
+msgid "Backup creato: {}"
+msgstr "Backup created: {}"
+
+msgid "esportazione: {}"
+msgstr "export: {}"
+
+msgid "Esportato: {}"
+msgstr "Exported: {}"
+
+msgid "Allega file"
+msgstr "Attach files"
+
+msgid "uso: planner [--db file]"
+msgstr "usage: planner [--db file]"
+
+# core/src/lib.rs
+
+msgid "il database è occupato da un altro programma"
+msgstr "the database is in use by another program"
+
+msgid "cartella {}: {}"
+msgstr "folder {}: {}"
+
+msgid "il file è un database di un altro programma"
+msgstr "the file is another program's database"
+
+msgid "schema {} non supportato: serve una versione più recente del planner"
+msgstr "schema {} not supported: a newer version of the planner is required"
+
+msgid "il backup non può sostituire il workspace aperto"
+msgstr "the backup can't replace the open workspace"
+
+msgid "quel file è un workspace in uso: scegli un altro nome"
+msgstr "that file is a workspace in use: choose another name"
+
+# core/src/write.rs
+
+msgid "n{} non esiste"
+msgstr "n{} does not exist"
+
+msgid "P{} non esiste"
+msgstr "P{} does not exist"
+
+msgid "campo non valido nella storia: {}"
+msgstr "invalid field in history: {}"
+
+msgid "n{}: dipendenza circolare, passa da n{} che è eliminato ma ripristinabile"
+msgstr "n{}: circular dependency through n{}, which is deleted but can be restored"
+
+msgid "n{}: dipendenza circolare"
+msgstr "n{}: circular dependency"
+
+msgid "n{} non può stare dentro se stesso"
+msgstr "n{} can't be inside itself"
+
+msgid "troppi livelli"
+msgstr "too many levels"
+
+msgid "n{}: troppi livelli, il massimo è {}"
+msgstr "n{}: too many levels, the maximum is {}"
+
+msgid "${} non definito"
+msgstr "${} is not defined"
+
+msgid "${} definito due volte"
+msgstr "${} is defined twice"
+
+msgid "n{} non può dipendere da se stesso"
+msgstr "n{} can't depend on itself"
+
+msgid "{} spostato"
+msgstr "{} moved"
+
+msgid "{} status: {} => {} (contiene {} attività)"
+msgstr "{} status: {} => {} (contains {} tasks)"
+
+msgid "descrizione del progetto oltre 500 caratteri"
+msgstr "project description over 500 characters"
+
+msgid "proposta non trovata: forse è già stata approvata"
+msgstr "proposal not found: it may already have been approved"
+
+msgid "{}, approvato"
+msgstr "{}, approved"
+
+msgid "modifica non trovata"
+msgstr "change not found"
+
+msgid "modifica già annullata"
+msgstr "change already undone"
+
+msgid "storia illeggibile: {}"
+msgstr "unreadable history: {}"
+
+msgid "storia illeggibile"
+msgstr "unreadable history"
+
+msgid "dipendenza di n{} cambiata dopo la rev {}: annulla prima le modifiche successive"
+msgstr "dependency of n{} changed after rev {}: undo the later changes first"
+
+msgid "progetto"
+msgstr "project"
+
+msgid "{}: {} cambiato dopo la rev {}, annulla prima le modifiche successive"
+msgstr "{}: {} changed after rev {}, undo the later changes first"
+
+msgid "n{}: genitore o figli cambiati dopo la rev {}, annulla prima le modifiche successive"
+msgstr "n{}: parent or children changed after rev {}, undo the later changes first"
+
+msgid "(diventerà una proposta: serve l'approvazione dell'utente)"
+msgstr "(will become a proposal: the user must approve it)"
+
+msgid "ci sono già {} proposte in attesa: aspetta che l'utente decida"
+msgstr "there are already {} pending proposals: wait for the user to decide"
+
+msgid "richiesta troppo grande: massimo {} righe e 2 MB, dividila in più parti"
+msgstr "request too large: at most {} lines and 2 MB, split it into parts"
+
+msgid "nome del progetto: da 1 a 200 caratteri su una riga"
+msgstr "project name: 1 to 200 characters on one line"
+
+# core/src/grammar.rs
+
+msgid "virgolette non chiuse (a capo si scrive \\n)"
+msgstr "unclosed quotes (write a newline as \\n)"
+
+msgid "virgolette non chiuse"
+msgstr "unclosed quotes"
+
+msgid "serve uno spazio dopo le virgolette"
+msgstr "a space is required after the closing quote"
+
+msgid "riferimento non valido: {} (usa n7, $nome o root)"
+msgstr "invalid reference: {} (use n7, $name or root)"
+
+msgid "{} non valido: {} ({})"
+msgstr "invalid {}: {} ({})"
+
+msgid "titolo vuoto"
+msgstr "empty title"
+
+msgid "il titolo deve stare su una riga, senza caratteri di controllo"
+msgstr "the title must fit on one line, without control characters"
+
+msgid "titolo oltre 500 caratteri"
+msgstr "title over 500 characters"
+
+msgid "{}: massimo 200 caratteri su una riga"
+msgstr "{}: at most 200 characters on one line"
+
+msgid "data non valida: {} (AAAA-MM-GG o none)"
+msgstr "invalid date: {} (YYYY-MM-DD or none)"
+
+msgid "nota oltre 50000 caratteri"
+msgstr "note over 50000 characters"
+
+msgid "percorso non valido: {} (serve un percorso locale con / al posto di \\, tipo C:/cartella/file)"
+msgstr "invalid path: {} (use a local path with / instead of \\, like C:/folder/file)"
+
+msgid "files oltre 8000 caratteri"
+msgstr "files over 8000 characters"
+
+msgid "campo sconosciuto: {} (title status prio due note kind who tags files)"
+msgstr "unknown field: {} (title status prio due note kind who tags files)"
+
+msgid "testo fuori posto: {}"
+msgstr "misplaced text: {}"
+
+msgid "atteso campo=valore, trovato: {}"
+msgstr "expected field=value, found: {}"
+
+msgid "manca {}"
+msgstr "missing {}"
+
+msgid "l'id del nodo"
+msgstr "the node id"
+
+msgid "root non è un nodo modificabile"
+msgstr "root is not an editable node"
+
+msgid "l'operazione"
+msgstr "the operation"
+
+msgid "il genitore (id o root)"
+msgstr "the parent (id or root)"
+
+msgid "manca il titolo tra virgolette"
+msgstr "missing the quoted title"
+
+msgid "$nome dopo as"
+msgstr "$name after as"
+
+msgid "dopo as serve $nome"
+msgstr "$name is required after as"
+
+msgid "nessun campo da modificare"
+msgstr "no field to change"
+
+msgid "pos parte da 1"
+msgstr "pos starts at 1"
+
+msgid "mv accetta parent= e pos="
+msgstr "mv accepts parent= and pos="
+
+msgid "manca parent="
+msgstr "missing parent="
+
+msgid "+id o -id"
+msgstr "+id or -id"
+
+msgid "atteso +id o -id, trovato: {}"
+msgstr "expected +id or -id, found: {}"
+
+msgid "root non può essere una dipendenza"
+msgstr "root can't be a dependency"
+
+msgid "manca +id o -id"
+msgstr "missing +id or -id"
+
+msgid "del vuole un solo id"
+msgstr "del takes a single id"
+
+msgid "operazione sconosciuta: {} (add set mv dep del)"
+msgstr "unknown operation: {} (add set mv dep del)"
+
+msgid "err: nessuna operazione"
+msgstr "err: no operations"
+
+# core/src/text.rs
+
+msgid "id non valido: {} (esempio: {}7)"
+msgstr "invalid id: {} (example: {}7)"
+
+msgid " {}:{}(troncato, intero con read id=n{} fields=note)"
+msgstr " {}:{}(truncated, full text with read id=n{} fields=note)"
+
+msgid "nessun progetto"
+msgstr "no projects"
+
+msgid "(+{} altri)"
+msgstr "(+{} more)"
+
+msgid "(altri: usa read o search)"
+msgstr "(more: use read or search)"
+
+msgid "scaduti"
+msgstr "overdue"
+
+msgid "bloccati"
+msgstr "blocked"
+
+msgid "nessun risultato"
+msgstr "no results"
+
+msgid "(altri, cursor={})"
+msgstr "(more, cursor={})"
+
+msgid "cursor non più valido: ripeti read senza cursor"
+msgstr "cursor no longer valid: repeat read without cursor"
+
+msgid "(+{} altri, cursor=n{})"
+msgstr "(+{} more, cursor=n{})"
+
+msgid "n{} eliminato"
+msgstr "n{} deleted"
+
+msgid "(altri, cursor=n{})"
+msgstr "(more, cursor=n{})"
+
+msgid "Avanzamento: {}/{}"
+msgstr "Progress: {}/{}"
+
+msgid "in corso"
+msgstr "in progress"
+
+msgid "bloccato"
+msgstr "blocked"
+
+msgid "annullato"
+msgstr "cancelled"
+
+msgid "priorità {}"
+msgstr "priority {}"
+
+msgid "bassa"
+msgstr "low"
+
+msgid "media"
+msgstr "medium"
+
+msgid "alta"
+msgstr "high"
+
+msgid "critica"
+msgstr "critical"
+
+msgid "scadenza {}"
+msgstr "due {}"
+
+msgid "dry_run: nessuna modifica"
+msgstr "dry_run: no changes"
+
+msgid "(+{} altre)"
+msgstr "(+{} more)"
+
+msgid "proposal={}: niente scritto, in attesa di approvazione dell'utente nel planner"
+msgstr "proposal={}: nothing written, waiting for the user's approval in the planner"
+
+msgid "ok rev={} nessuna modifica"
+msgstr "ok rev={} no changes"
+
+# mcp/src/main.rs
+
+msgid "serve un numero intero, trovato: {}"
+msgstr "expected an integer, found: {}"
+
+msgid "serve true o false, trovato: {}"
+msgstr "expected true or false, found: {}"
+
+msgid "ops deve essere un testo, una operazione per riga"
+msgstr "ops must be text, one operation per line"
+
+msgid "manca project (vedi overview)"
+msgstr "missing project (see overview)"
+
+msgid "progetto non trovato: {}. Usa l'id, tipo P1: li elenca overview"
+msgstr "project not found: {}. Use the id, like P1: overview lists them"
+
+msgid "accesso limitato a P{}"
+msgstr "access limited to P{}"
+
+msgid "status non valido: {} ({})"
+msgstr "invalid status: {} ({})"
+
+msgid "data non valida: {} (AAAA-MM-GG)"
+msgstr "invalid date: {} (YYYY-MM-DD)"
+
+msgid "usa id oppure since_rev, non insieme"
+msgstr "use id or since_rev, not both"
+
+msgid "n{} è in P{}, non in {}"
+msgstr "n{} is in P{}, not in {}"
+
+msgid "creazione di progetti non disponibile con --project o dry_run"
+msgstr "creating projects is not available with --project or dry_run"
+
+msgid "proposal={}: progetto nuovo in attesa di approvazione dell'utente nel planner. Non ricrearlo: dopo il sì compare in overview"
+msgstr "proposal={}: new project waiting for the user's approval in the planner. Do not create it again: once approved it appears in overview"
+
+msgid "manca base_rev: è il rev= dell'ultima lettura"
+msgstr "missing base_rev: it is the rev= of your last read"
+
+msgid "conflict rev={}: chiama read con project=P{} since_rev={}, poi riprova con base_rev={}"
+msgstr "conflict rev={}: call read with project=P{} since_rev={}, then retry with base_rev={}"
+
+msgid "manca il valore dell'opzione"
+msgstr "missing option value"
+
+msgid "uso: planner-mcp [--db file] [--project P1] [--read-only]"
+msgstr "usage: planner-mcp [--db file] [--project P1] [--read-only]"
+
+msgid "database non trovato: {}"
+msgstr "database not found: {}"
+
+# core/src/settings.rs
+
+msgid "accesso delle AI spento nelle impostazioni del planner"
+msgstr "AI access is turned off in the planner settings"
+
+msgid "le AI possono solo leggere: lo ha deciso l'utente nelle impostazioni del planner"
+msgstr "AIs can only read: the user chose this in the planner settings"
+
+# finestra: testi nuovi delle Impostazioni
+
+msgid "Ingrandisci"
+msgstr "Zoom in"
+
+msgid "Rimpicciolisci"
+msgstr "Zoom out"
+
+msgid "Dimensione normale"
+msgstr "Actual size"
+
+msgid "Modello"
+msgstr "Template"
+
+msgid "Conferma"
+msgstr "Confirm"
+
+# scorciatoie
+
+msgid "Nuova attività accanto"
+msgstr "New task next to it"
+
+msgid "Segna come fatta"
+msgstr "Mark as done"
+
+msgid "Sposta su"
+msgstr "Move up"
+
+msgid "Sposta giù"
+msgstr "Move down"
+
+msgid "Apri workspace"
+msgstr "Open workspace"
+
+msgid "combinazione non valida"
+msgstr "invalid shortcut"
+
+msgid "questi tasti servono per copiare, incollare e selezionare il testo"
+msgstr "these keys are used to copy, paste and select text"
+
+msgid "qui serve Ctrl, Alt o un tasto funzione: senza, non potresti più scrivere quel carattere"
+msgstr "this needs Ctrl, Alt or a function key: without one, you could no longer type that character"
+
+msgid "le frecce servono per muoversi nell'elenco"
+msgstr "the arrow keys are used to move through the list"
+
+msgid "questo tasto è riservato"
+msgstr "this key is reserved"
+
+msgid "{} è già usata per «{}»"
+msgstr "{} is already used for “{}”"
+
+msgid "Maiusc"
+msgstr "Shift"
+
+msgid "Invio"
+msgstr "Enter"
+
+msgid "Spazio"
+msgstr "Space"
+
+msgid "Canc"
+msgstr "Del"
+
+msgid "Freccia su"
+msgstr "Up arrow"
+
+msgid "Freccia giù"
+msgstr "Down arrow"
+
+msgid "Freccia sinistra"
+msgstr "Left arrow"
+
+msgid "Freccia destra"
+msgstr "Right arrow"
+
+msgid "Inizio"
+msgstr "Home"
+
+msgid "Fine"
+msgstr "End"
+
+msgid "Pag su"
+msgstr "PgUp"
+
+msgid "Pag giù"
+msgstr "PgDn"
+
+msgid "Scorciatoia cambiata"
+msgstr "Shortcut changed"
+
+# date
+
+msgid "aaaa-mm-gg"
+msgstr "yyyy-mm-dd"
+
+msgid "mm/gg/aaaa"
+msgstr "mm/dd/yyyy"
+
+msgid "data non valida: {} ({})"
+msgstr "invalid date: {} ({})"
+
+msgid "Lu Ma Me Gi Ve Sa Do"
+msgstr "Mo Tu We Th Fr Sa Su"
+
+msgid "Vuoto"
+msgstr "Empty"
+
+msgid "Scadono oggi: {} · scadute: {}"
+msgstr "Due today: {} · overdue: {}"
+
+# uscita e server MCP
+
+msgid "Uscire lo stesso?"
+msgstr "Exit anyway?"
+
+msgid "Il backup automatico non è ancora finito: uscendo adesso va perso. I progetti sono salvi."
+msgstr "The automatic backup hasn't finished yet: if you exit now, it will be lost. Your projects are safe."
+
+msgid "{} server MCP non si chiudono. Restano aperti finché non chiudi il programma dell'AI. I progetti sono salvi."
+msgstr "MCP servers that won't close: {}. They stay open until you close the AI's program. Your projects are safe."
+
+msgid "client senza nome"
+msgstr "unnamed client"
+
+msgid "{}: collegato, nessuna richiesta"
+msgstr "{}: connected, no requests"
+
+msgid "{}: richieste {}, ultima alle {}"
+msgstr "{}: requests {}, last at {}"
+
+msgid "MCP spento"
+msgstr "MCP off"
+
+msgid "Hai spento l'accesso delle AI."
+msgstr "You turned off AI access."
+
+msgid "MCP errore"
+msgstr "MCP error"
+
+msgid "Manca planner-mcp.exe accanto al planner: le AI non possono collegarsi."
+msgstr "planner-mcp.exe is missing from the planner's folder: AIs can't connect."
+
+msgid "Nessuna AI collegata. Il server lo avvia il client, per esempio LM Studio."
+msgstr "No AI connected. The server is started by the client, such as LM Studio."
+
+msgid "MCP in uso"
+msgstr "MCP busy"
+
+msgid "Ultima richiesta fallita: {}"
+msgstr "Last request failed: {}"
+
+msgid "MCP attivo"
+msgstr "MCP on"
+
+msgid "Zoom {}%"
+msgstr "Zoom {}%"
+
+msgid "Eliminare «{}»?"
+msgstr "Delete “{}”?"
+
+msgid "Con tutto ciò che contiene. Si può annullare."
+msgstr "Along with everything in it. You can undo this."
+
+msgid "Si può annullare."
+msgstr "You can undo this."
+
+msgid "Le modifiche sono salvate."
+msgstr "Your changes are saved."
+
+msgid "Si chiude anche il collegamento con le AI: {}."
+msgstr "This also closes the connection with AIs: {}."
+
+msgid "Chiudere il planner?"
+msgstr "Close the planner?"
+
+msgid "planner-impostazioni"
+msgstr "planner-settings"
+
+msgid "Cartella dei backup"
+msgstr "Backup folder"
+
+msgid "backup automatico non riuscito: {}"
+msgstr "automatic backup failed: {}"
+
+msgid "Il file delle impostazioni era illeggibile: l'ho messo da parte e uso quelle iniziali."
+msgstr "The settings file was unreadable: it has been set aside and the defaults are in use."
+
+msgid "impostazioni non salvate: {}"
+msgstr "settings not saved: {}"
+
+msgid "il file non contiene impostazioni del planner"
+msgstr "the file doesn't contain planner settings"
+
+# impostazioni: categorie
+
+msgid "Generale"
+msgstr "General"
+
+msgid "Aspetto e temi"
+msgstr "Appearance"
+
+msgid "Testo e dimensioni"
+msgstr "Text and sizes"
+
+msgid "Elenco attività"
+msgstr "Task list"
+
+msgid "Nuove attività"
+msgstr "New tasks"
+
+msgid "Date e scadenze"
+msgstr "Dates"
+
+msgid "AI e permessi"
+msgstr "AI and access"
+
+msgid "Scorciatoie"
+msgstr "Shortcuts"
+
+msgid "Dati e backup"
+msgstr "Data & backup"
+
+msgid "Accessibilità"
+msgstr "Accessibility"
+
+# impostazioni: generale
+
+msgid "Numero"
+msgstr "Number"
+
+msgid "All'avvio"
+msgstr "At startup"
+
+msgid "L'ultimo usato"
+msgstr "Last used"
+
+msgid "Progetto da aprire"
+msgstr "Project to open"
+
+msgid "Vista iniziale"
+msgstr "Initial view"
+
+msgid "Ricorda posizione e dimensione della finestra"
+msgstr "Remember window position and size"
+
+msgid "Apri il planner con Windows"
+msgstr "Open the planner with Windows"
+
+msgid "Uso"
+msgstr "Usage"
+
+msgid "La X nasconde il planner accanto all'orologio"
+msgstr "The X hides the planner next to the clock"
+
+msgid "Per chiudere davvero: tasto destro sull'icona, poi Esci."
+msgstr "To really close it: right-click the icon, then Exit."
+
+msgid "Chiedi conferma prima di eliminare"
+msgstr "Ask before deleting"
+
+msgid "Anche senza, l'eliminazione si annulla sempre."
+msgstr "Even without this, a deletion can always be undone."
+
+msgid "Lingua"
+msgstr "Language"
+
+msgid "Vale anche per le risposte date alle AI."
+msgstr "Also applies to the replies given to AIs."
+
+# impostazioni: aspetto
+
+msgid "Come Windows"
+msgstr "Like Windows"
+
+msgid "Chiaro"
+msgstr "Light"
+
+msgid "Scuro"
+msgstr "Dark"
+
+msgid "Tema"
+msgstr "Theme"
+
+msgid "Colore principale"
+msgstr "Accent color"
+
+msgid "Colore del tema"
+msgstr "Theme color"
+
+msgid "Torna al colore principale previsto dal tema."
+msgstr "Goes back to the theme's own accent color."
+
+msgid "Usa quello del tema"
+msgstr "Use the theme's"
+
+msgid "Angoli"
+msgstr "Corners"
+
+msgid "I pulsanti e le caselle di serie restano come sono."
+msgstr "Standard buttons and boxes stay as they are."
+
+msgid "Squadrati"
+msgstr "Square"
+
+msgid "Normali"
+msgstr "Normal"
+
+msgid "Arrotondati"
+msgstr "Rounded"
+
+msgid "Anteprima"
+msgstr "Preview"
+
+msgid "I tuoi temi"
+msgstr "Your themes"
+
+msgid "Nome del tema"
+msgstr "Theme name"
+
+msgid "Duplica"
+msgstr "Clone"
+
+msgid "Importa…"
+msgstr "Import…"
+
+msgid "Esporta…"
+msgstr "Export…"
+
+msgid "Tema in uso"
+msgstr "Active theme"
+
+msgid "Un tema esportato è un piccolo file da dare ad altri."
+msgstr "An exported theme is a small file you can share with others."
+
+msgid "Colori"
+msgstr "Colors"
+
+msgid "I temi di serie non cambiano: al primo colore modificato nasce una copia tua."
+msgstr "Built-in themes don't change: editing a color creates your own copy."
+
+msgid "Colori degli stati"
+msgstr "Status colors"
+
+msgid "Colori delle priorità"
+msgstr "Priority colors"
+
+msgid "serve un nome che non sia già usato"
+msgstr "enter a name that isn't already used"
+
+msgid "Il mio tema"
+msgstr "My theme"
+
+msgid "Eliminare il tema «{}»?"
+msgstr "Delete the theme “{}”?"
+
+msgid "Non si può annullare. Se vuoi tenerne una copia, prima esportalo."
+msgstr "This can't be undone. If you want to keep a copy, export it first."
+
+msgid "colore non valido: {} (esempio: #1667d9)"
+msgstr "invalid color: {} (example: #1667d9)"
+
+msgid "il file non contiene un tema del planner"
+msgstr "the file doesn't contain a planner theme"
+
+msgid "Tema importato: {}"
+msgstr "Theme imported: {}"
+
+msgid "Sfondo"
+msgstr "Background"
+
+msgid "Pannelli"
+msgstr "Panels"
+
+msgid "Testo"
+msgstr "Text"
+
+msgid "Testo secondario"
+msgstr "Secondary text"
+
+msgid "Linee"
+msgstr "Lines"
+
+msgid "Selezione"
+msgstr "Selection"
+
+msgid "Passaggio del mouse"
+msgstr "Mouse hover"
+
+msgid "Positivo"
+msgstr "Success"
+
+msgid "Errore"
+msgstr "Error"
+
+msgid "Avviso"
+msgstr "Warning"
+
+msgid "Attenzione: {} su {} si legge male (contrasto {}, meglio almeno {})."
+msgstr "Warning: {} on {} is hard to read (contrast {}, ideally at least {})."
+
+msgid "Luminosità"
+msgstr "Brightness"
+
+msgid "Scegli il colore: {}"
+msgstr "Pick a color: {}"
+
+msgid "Colore {}"
+msgstr "Color {}"
+
+# impostazioni: testo ed elenco
+
+msgid "Caratteri"
+msgstr "Fonts"
+
+msgid "Font dell'interfaccia"
+msgstr "Interface font"
+
+msgid "Come il resto"
+msgstr "Same as the rest"
+
+msgid "Font delle descrizioni"
+msgstr "Description font"
+
+msgid "Dimensione del testo"
+msgstr "Text size"
+
+msgid "Dimensioni"
+msgstr "Sizes"
+
+msgid "Zoom di tutta l'interfaccia"
+msgstr "Zoom the whole interface"
+
+msgid "Righe dell'elenco"
+msgstr "List rows"
+
+msgid "Compatte"
+msgstr "Compact"
+
+msgid "Comode"
+msgstr "Roomy"
+
+msgid "Colonne"
+msgstr "Columns"
+
+msgid "Interruttore: mostra la colonna. − e +: larghezza. Frecce: ordine."
+msgstr "Switch: show the column. − and +: width. Arrows: order."
+
+msgid "Aspetto delle righe"
+msgstr "Row appearance"
+
+msgid "Attività finite"
+msgstr "Finished tasks"
+
+msgid "Sbiadite"
+msgstr "Faded"
+
+msgid "Barrate"
+msgstr "Struck"
+
+msgid "Nascoste"
+msgstr "Hidden"
+
+msgid "Righe alternate"
+msgstr "Striped rows"
+
+msgid "Linee guida dell'albero"
+msgstr "Tree guide lines"
+
+msgid "Comportamento"
+msgstr "Behavior"
+
+msgid "Quando apri un progetto"
+msgstr "When you open a project"
+
+msgid "Primo livello aperto"
+msgstr "Top level open"
+
+msgid "Tutto chiuso"
+msgstr "All closed"
+
+msgid "Tutto aperto"
+msgstr "All open"
+
+msgid "Come l'avevi lasciato"
+msgstr "As you left it"
+
+msgid "Doppio clic su una riga"
+msgstr "Double-click on a row"
+
+msgid "Apri o chiudi il gruppo"
+msgstr "Open or close group"
+
+msgid "Niente"
+msgstr "Nothing"
+
+msgid "Sposta su {}"
+msgstr "Move {} up"
+
+msgid "Sposta giù {}"
+msgstr "Move {} down"
+
+msgid "Diminuisci: {}"
+msgstr "Decrease: {}"
+
+msgid "Aumenta: {}"
+msgstr "Increase: {}"
+
+# impostazioni: nuove attività e modelli
+
+msgid "Valori iniziali"
+msgstr "Defaults"
+
+msgid "Valgono per le attività che crei tu, non per quelle delle AI."
+msgstr "They apply to tasks you create, not to those created by AIs."
+
+msgid "Separati da virgola."
+msgstr "Separated by commas."
+
+msgid "Posizione"
+msgstr "Position"
+
+msgid "Se c'è una riga selezionata, la nuova va sempre subito sotto."
+msgstr "If a row is selected, the new task always goes right below it."
+
+msgid "In fondo"
+msgstr "Bottom"
+
+msgid "In cima"
+msgstr "Top"
+
+msgid "Modelli di progetto"
+msgstr "Project templates"
+
+msgid "Un modello conserva attività, tipi, priorità, tag e descrizioni. Si sceglie quando crei un progetto."
+msgstr "A template keeps tasks, types, priorities, tags and descriptions. You choose it when creating a project."
+
+msgid "Modello da «{}»"
+msgstr "Template from “{}”"
+
+msgid "Salva come modello"
+msgstr "Save as template"
+
+msgid "{} attività"
+msgstr "{} tasks"
+
+msgid "Modello salvato: {}"
+msgstr "Template saved: {}"
+
+msgid "Eliminare il modello «{}»?"
+msgstr "Delete the template “{}”?"
+
+msgid "I progetti già creati non cambiano."
+msgstr "Existing projects don't change."
+
+msgid "progetto troppo grande per un modello: massimo {} attività"
+msgstr "project too large for a template: at most {} tasks"
+
+msgid "il progetto è vuoto"
+msgstr "the project is empty"
+
+# impostazioni: date e riquadri
+
+msgid "Date"
+msgstr "Dates"
+
+msgid "Formato della data"
+msgstr "Date format"
+
+msgid "La settimana inizia di"
+msgstr "Week starts on"
+
+msgid "Lunedì"
+msgstr "Monday"
+
+msgid "Domenica"
+msgstr "Sunday"
+
+msgid "Sabato"
+msgstr "Saturday"
+
+msgid "Segnala le attività in scadenza"
+msgstr "Highlight tasks due soon"
+
+msgid "Giorni prima della scadenza. La data diventa arancione."
+msgstr "Days before the due date. The date turns orange."
+
+msgid "Notifiche di Windows"
+msgstr "Windows notifications"
+
+msgid "Una al giorno con ciò che scade o è scaduto. Solo mentre il planner è aperto."
+msgstr "One a day with what is due or overdue. Only while the planner is open."
+
+msgid "Riquadri"
+msgstr "Panels"
+
+msgid "Opzioni"
+msgstr "Options"
+
+msgid "Riquadri anche sotto l'elenco"
+msgstr "Panels below the list too"
+
+msgid "Se la finestra è abbastanza alta."
+msgstr "If the window is tall enough."
+
+msgid "Scadenze mostrate"
+msgstr "Due dates shown"
+
+# impostazioni: AI
+
+msgid "Verde: un'AI è collegata. Blu: sta lavorando. Arancione: l'ultima richiesta è fallita. Rosso: nessuna AI collegata, o accesso spento."
+msgstr "Green: an AI is connected. Blue: it's working. Orange: the last request failed. Red: no AI connected, or access is off."
+
+msgid "Permessi in questo workspace"
+msgstr "Permissions in this workspace"
+
+msgid "Le AI possono"
+msgstr "AIs can"
+
+msgid "Leggere e proporre"
+msgstr "Read and propose"
+
+msgid "Solo leggere"
+msgstr "Only read"
+
+msgid "Niente (spento)"
+msgstr "Nothing (off)"
+
+msgid "Voci nuove senza chiedere"
+msgstr "New tasks without asking"
+
+msgid "Per ogni richiesta. Con 0 serve sempre il tuo sì."
+msgstr "Per request. With 0, your approval is always needed."
+
+msgid "Modificare ed eliminare"
+msgstr "Editing and deleting"
+
+msgid "Serve sempre il tuo sì. Questa regola non si può spegnere."
+msgstr "Your approval is always needed. This rule can't be turned off."
+
+msgid "Progetti che le AI possono vedere"
+msgstr "Projects AIs can see"
+
+msgid "Configurazione"
+msgstr "Configuration"
+
+# impostazioni: scorciatoie
+
+msgid "Ovunque"
+msgstr "Everywhere"
+
+msgid "Nell'elenco delle attività"
+msgstr "In the task list"
+
+msgid "Fisse: frecce per muoversi, aprire e chiudere i gruppi; Esc per annullare un trascinamento o una modifica."
+msgstr "Fixed: arrow keys to move, open and close groups; Esc to cancel a drag or an edit."
+
+msgid "Cambia tasti: {}"
+msgstr "Change keys: {}"
+
+msgid "Tasti iniziali: {}"
+msgstr "Default keys: {}"
+
+msgid "Premi i tasti (Esc lascia)"
+msgstr "Press keys (Esc cancels)"
+
+# impostazioni: dati
+
+msgid "Dimensione"
+msgstr "Size"
+
+msgid "Azioni"
+msgstr "Actions"
+
+msgid "Apri la cartella"
+msgstr "Open folder"
+
+msgid "Controlla"
+msgstr "Check"
+
+msgid "Compatta"
+msgstr "Compact"
+
+msgid "Backup"
+msgstr "Backup"
+
+msgid "Cartella"
+msgstr "Folder"
+
+msgid "Fai un backup adesso"
+msgstr "Back up now"
+
+msgid "Cambia cartella…"
+msgstr "Change folder…"
+
+msgid "Backup automatico"
+msgstr "Auto backup"
+
+msgid "Al massimo uno al giorno, quando apri il planner."
+msgstr "At most one a day, when you open the planner."
+
+msgid "Copie automatiche da tenere"
+msgstr "Automatic copies to keep"
+
+msgid "Le più vecchie vengono eliminate. I backup fatti da te non si toccano."
+msgstr "The oldest are deleted. Backups you made yourself are left alone."
+
+msgid "{} giorni"
+msgstr "{} days"
+
+msgid "Modifiche più vecchie di"
+msgstr "Changes older than"
+
+msgid "Alleggerisci la cronologia"
+msgstr "Trim the history"
+
+msgid "Le attività restano; quelle vecchie modifiche non si potranno più annullare. Prima viene fatto un backup."
+msgstr "Tasks stay, but those old changes can no longer be undone. A backup is made first."
+
+msgid "Elimina le vecchie…"
+msgstr "Delete old ones…"
+
+msgid "il file ha dei problemi: {}. Apri un backup"
+msgstr "the file has problems: {}. Open a backup"
+
+msgid "Controllo finito: il file è sano"
+msgstr "Check complete: the file is healthy"
+
+msgid "Compattato: da {} a {}"
+msgstr "Compacted: from {} to {}"
+
+msgid "la cartella non c'è ancora: nasce col primo backup"
+msgstr "the folder doesn't exist yet: the first backup will create it"
+
+msgid "Nessuna modifica più vecchia di {} giorni"
+msgstr "No changes older than {} days"
+
+msgid "Eliminare le vecchie modifiche ({})?"
+msgstr "Delete the old changes ({})?"
+
+msgid "Spariscono dalla cronologia di tutti i progetti e non si potranno più annullare. Le attività restano. Prima viene creato un backup."
+msgstr "They will be removed from every project's history and can no longer be undone. Tasks stay. A backup is made first."
+
+msgid "Vecchie modifiche eliminate: {}. Backup: {}"
+msgstr "Old changes deleted: {}. Backup: {}"
+
+# impostazioni: accessibilità e informazioni
+
+msgid "Vista"
+msgstr "Vision"
+
+msgid "Contrasto alto"
+msgstr "High contrast"
+
+msgid "Testo e linee più netti, con qualunque tema."
+msgstr "Sharper text and lines, with any theme."
+
+msgid "Bordo sulla riga selezionata"
+msgstr "Border on the selected row"
+
+msgid "Colori per daltonici"
+msgstr "Colorblind colors"
+
+msgid "Blu e arancione al posto di verde e rosso. Ogni stato ha comunque la sua icona."
+msgstr "Blue and orange instead of green and red. Every status still has its own icon."
+
+msgid "Per ingrandire tutto usa lo zoom in Testo e dimensioni."
+msgstr "To enlarge everything, use the zoom in Text and sizes."
+
+msgid "Versione"
+msgstr "Version"
+
+msgid "Dati"
+msgstr "Data"
+
+msgid "Restano in un file sul tuo PC. L'app non apre connessioni di rete."
+msgstr "It stays in a file on your PC. The app opens no network connections."
+
+msgid "Licenze"
+msgstr "Licenses"
+
+msgid "Mostra"
+msgstr "Show"
+
+msgid "Copia delle impostazioni"
+msgstr "Settings copy"
+
+msgid "Con temi, modelli e scorciatoie. I permessi delle AI non sono compresi."
+msgstr "With themes, templates and shortcuts. AI permissions are not included."
+
+msgid "Ripristina tutto"
+msgstr "Reset all"
+
+msgid "Progetti, temi, modelli e permessi delle AI non si toccano."
+msgstr "Projects, themes, templates and AI permissions are left alone."
+
+msgid "Ripristina…"
+msgstr "Reset…"
+
+msgid "Ripristina questa categoria…"
+msgstr "Reset this category…"
+
+msgid "avvio con Windows: {}"
+msgstr "startup with Windows: {}"
+
+msgid "Ripristinare tutte le impostazioni?"
+msgstr "Reset all settings?"
+
+msgid "Tornano i valori iniziali. Progetti, temi, modelli e permessi delle AI non si toccano."
+msgstr "The defaults come back. Projects, themes, templates and AI permissions are left alone."
+
+msgid "Le AI potranno leggere tutti i progetti e aggiungere fino a 50 voci senza chiedere."
+msgstr "AIs will be able to read all projects and add up to 50 tasks without asking."
+
+msgid "Le altre categorie non cambiano."
+msgstr "The other categories don't change."
+
+msgid "Ripristinare «{}»?"
+msgstr "Reset “{}”?"
+
+msgid "non riesco a leggere il file: {}"
+msgstr "can't read the file: {}"
+
+msgid "il file è troppo grande"
+msgstr "the file is too large"
+
+msgid "Impostazioni importate: {}"
+msgstr "Settings imported: {}"
+
+msgid "Valori iniziali ripristinati"
+msgstr "Defaults restored"
+
+msgid "Apri"
+msgstr "Open"
+
+msgid "Torna al progetto"
+msgstr "Back to project"
+
+msgid "Cerca un'impostazione…"
+msgstr "Search settings…"
+
+msgid "Risultati della ricerca"
+msgstr "Search results"
+
+msgid "Nessuna impostazione trovata."
+msgstr "No settings found."
+
+# allegati, riquadri a barra, colonne trascinate
+
+msgid "Sola lettura: il file è grande. Per modificarlo aprilo con il programma di Windows, dal pulsante in alto."
+msgstr "Read only: the file is large. To edit it, open it with the Windows program from the button at the top."
+
+msgid "Sola lettura: codifica o a capo che, salvando, cambierebbero parti del file che non hai toccato."
+msgstr "Read only: saving would change its encoding or line endings in parts of the file you did not touch."
+
+msgid "Aprire «{}» con Windows?"
+msgstr "Open “{}” with Windows?"
+
+msgid "Potrebbe essere un programma, e l'allegato può averlo aggiunto un'AI. Aprilo solo se lo riconosci: {}"
+msgstr "It could be a program, and an AI may have added this attachment. Open it only if you recognize it: {}"
+
+msgid "non riesco ad aprire il file: {}"
+msgstr "cannot open the file: {}"
+
+msgid "Sovrascrivere «{}»?"
+msgstr "Overwrite “{}”?"
+
+msgid "Il file sul disco è cambiato o è stato tolto da quando l'hai aperto. Confermando resta la tua versione."
+msgstr "The file on disk was changed or removed since you opened it. If you confirm, your version is kept."
+
+msgid "file non salvato: {}. Il testo è ancora qui"
+msgstr "file not saved: {}. Your text is still here"
+
+msgid "File salvato: {}"
+msgstr "File saved: {}"
+
+msgid "Chiudere «{}» senza salvare?"
+msgstr "Close “{}” without saving?"
+
+msgid "Le modifiche fatte qui al file vanno perse."
+msgstr "The changes you made to the file here will be lost."
+
+msgid "Codice copiato"
+msgstr "Code copied"
+
+msgid "Aprire il collegamento?"
+msgstr "Open the link?"
+
+msgid "si aprono solo i collegamenti a siti e indirizzi email: {}"
+msgstr "only links to websites and email addresses can be opened: {}"
+
+msgid "non riesco ad aprire il collegamento: {}"
+msgstr "cannot open the link: {}"
+
+msgid "Uscire senza salvare «{}»?"
+msgstr "Quit without saving “{}”?"
+
+msgid "Compatta il riquadro {}"
+msgstr "Collapse the {} panel"
+
+msgid "Espandi il riquadro {}"
+msgstr "Expand the {} panel"
+
+msgid "Colonna {}"
+msgstr "{} column"
+
+msgid "Apri {}"
+msgstr "Open {}"
+
+msgid "Copia il codice"
+msgstr "Copy the code"
+
+msgctxt "documento"
+msgid "Modifica"
+msgstr "Edit"
+
+msgid "Scheda {}"
+msgstr "{} tab"
+
+msgid "Salva il file (Ctrl+S)"
+msgstr "Save the file (Ctrl+S)"
+
+msgid "Apri con il programma di Windows"
+msgstr "Open with the Windows program"
+
+msgid "Chiudi il file"
+msgstr "Close the file"
+
+msgid "Tutto salvato"
+msgstr "Everything saved"
+
+msgid "Ruota dei colori"
+msgstr "Color wheel"

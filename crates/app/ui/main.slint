@@ -1,0 +1,1074 @@
+import { AboutSlint, Button, CheckBox, ComboBox, LineEdit, ListView, ScrollView, Palette, TextEdit } from "std-widgets.slint";
+import { Bar, Btn, Check, Field, Icon, Label, NavItem, Pill, Theme } from "parts.slint";
+import { Charts, Due, Plan, Slice, Slot } from "charts.slint";
+import { DocRow, Viewer } from "viewer.slint";
+import { Cat, McpLight, Opt, SettingsView } from "settings.slint";
+export { Theme }
+
+export struct Row {
+    id: int, num: string, title: string, path: string, depth: int, kind: int, kids: bool, open: bool,
+    check: int, status: int, pct: float, prio: int, due: string, overdue: bool, soon: bool, who: string,
+}
+export struct Side { id: int, title: string, active: bool }
+/// Allegato: percorso intero, nome del file e cartella.
+export struct Att { path: string, name: string, dir: string }
+export struct Tab { id: int, title: string }
+export struct Hist { id: int, rev: string, at: string, actor: string, op: string, undone: bool }
+export struct Prop { id: int, title: string, info: string, diff: string, stale: bool, open: bool }
+export struct Item { id: int, title: string }
+
+/// Bordo da trascinare per la larghezza `w` di una colonna, senza lo zoom. `way` 1 se la colonna sta a sinistra.
+component Grip inherits Rectangle {
+    in property <int> way: -1;
+    in-out property <length> w;
+    in property <length> low;
+    in property <length> high;
+    callback sized();
+    property <length> x0;
+    property <length> w0;
+    property <length> top;
+    width: 8px;
+    height: 100%;
+    Rectangle { x: 3px; width: gt.pressed || gt.has-hover ? 2px : 1px; background: gt.pressed || gt.has-hover ? Theme.blue : Theme.line; }
+    gt := TouchArea {
+        mouse-cursor: col-resize;
+        // Il bordo si sposta col mouse: si misura rispetto alla finestra. Il massimo si fissa alla presa.
+        changed pressed => { if (self.pressed) { root.x0 = self.absolute-position.x + self.pressed-x; root.w0 = root.w; root.top = root.high; } else { root.sized(); } }
+        moved => { root.w = clamp(root.w0 + root.way * (self.absolute-position.x + self.mouse-x - root.x0) / Theme.k, min(root.low, root.w0), max(root.top, root.w0)); }
+    }
+}
+
+/// Titolo di colonna: trascinato si sposta, dal bordo sinistro cambia larghezza.
+component Head inherits Rectangle {
+    in property <string> text;
+    in-out property <length> w <=> grip.w;
+    in property <length> low <=> grip.low;
+    in property <length> high <=> grip.high;
+    callback sized <=> grip.sized;
+    callback moving(length);
+    callback moved();
+    callback dropped();
+    property <bool> on;
+    height: 100%;
+    background: root.on ? Theme.sel : ht.has-hover ? Theme.hover : transparent;
+    accessible-role: AccessibleRole.text;
+    accessible-label: @tr("Colonna {}", root.text);
+    Label { width: parent.width - 6px; x: 0; height: 100%; text: root.text; color: Theme.dim; }
+    ht := TouchArea {
+        mouse-cursor: root.on ? grabbing : default;
+        moved => {
+            if (abs(self.mouse-x - self.pressed-x) > 6px) { root.on = true; }
+            if (root.on) { root.moving(self.absolute-position.x + self.mouse-x); }
+        }
+        pointer-event(e) => {
+            if (!root.on) { return; }
+            if (e.kind == PointerEventKind.up) { root.on = false; root.moved(); }
+            if (e.kind == PointerEventKind.cancel) { root.on = false; root.dropped(); }
+        }
+    }
+    grip := Grip { x: -10px; }
+}
+
+/// Icona accanto all'orologio.
+export component Tray inherits SystemTrayIcon {
+    in property <string> state;
+    callback open();
+    callback quit();
+    icon: @image-url("icons/app.svg");
+    title: "RustyPlanner";
+    tooltip: "RustyPlanner" + (root.state == "" ? "" : " · " + root.state);
+    clicked => { root.open(); }
+    Menu {
+        MenuItem { title: @tr("Apri"); activated => { root.open(); } }
+        MenuSeparator { }
+        MenuItem { title: @tr("Esci"); activated => { root.quit(); } }
+    }
+}
+
+export component Main inherits Window {
+    title: "RustyPlanner" + (root.project-name == "" ? "" : " – " + root.project-name);
+    icon: @image-url("icons/app.svg");
+    preferred-width: 1360px;
+    preferred-height: 820px;
+    min-width: 900px;
+    min-height: 520px;
+    background: Theme.bg;
+    default-font-family: root.font;
+    default-font-size: Theme.fs;
+
+    in property <string> font: "Segoe UI";
+    /// 0 come Windows, 1 chiaro, 2 scuro. `sys-dark` dice com'è Windows quando il tema lo segue.
+    in property <int> scheme;
+    property <color> palette-bg: Palette.background;
+    out property <bool> sys-dark: root.palette-bg.red < 128;
+    changed scheme => { self.apply-scheme(); }
+    public function apply-scheme() { Palette.color-scheme = root.scheme == 1 ? ColorScheme.light : root.scheme == 2 ? ColorScheme.dark : ColorScheme.unknown; }
+    changed sys-dark => { if (root.scheme == 0) { root.act("restyle", 0, ""); } }
+    /// Cambia quando la finestra passa a uno schermo con un altro ingrandimento.
+    property <float> dots: 1px / 1phx;
+    changed dots => { root.act("rescale", 0, ""); }
+
+    // Impostazioni
+    in property <[Cat]> cats;
+    in property <[Opt]> opts;
+    in property <int> cat;
+    in-out property <string> opt-query;
+    in property <int> mcp-state;
+    in property <string> mcp-text;
+    callback set-opt(string, string);
+    callback key-taken(string, string, bool, bool, bool);
+
+    // Colonne dell'elenco: larghezze (0 = nascosta) e ordine.
+    in-out property <length> w-num: 64px;
+    in-out property <length> w-state: 160px;
+    in-out property <length> w-prio: 94px;
+    in-out property <length> w-due: 92px;
+    in-out property <length> w-who: 110px;
+    in property <int> o-state: 0;
+    in property <int> o-prio: 1;
+    in property <int> o-due: 2;
+    in property <int> o-who: 3;
+    in property <[Slot]> chart-slots;
+    in property <[image]> chart-titles;
+    in property <int> chart-cards: 4;
+    in property <int> chart-bars;
+    /// Limiti di larghezza nell'ordine a schermo delle colonne; per ultimo il numero.
+    in property <[length]> w-min;
+    in property <[length]> w-max;
+    in property <bool> doc-open;
+    in property <string> doc-name;
+    in property <string> doc-path;
+    in property <string> doc-note;
+    in property <[DocRow]> doc-rows;
+    in property <string> doc-numbers;
+    in property <bool> doc-locked;
+    in property <bool> doc-dirty;
+    in-out property <string> doc-text;
+    in-out property <bool> doc-editing;
+    public function copy-text(t: string) { copier.text = t; copier.select-all(); copier.copy(); }
+    in property <bool> charts-below: true;
+    in property <string> date-hint: "gg/mm/aaaa";
+    in property <[string]> week-days;
+    in property <[string]> templates;
+    in-out property <int> dlg-template;
+
+    // Scorciatoie, dalle impostazioni.
+    in property <keys> k-new-project;
+    in property <keys> k-open;
+    in property <keys> k-settings;
+    in property <keys> k-new;
+    in property <keys> k-sub;
+    in property <keys> k-find;
+    in property <keys> k-save;
+    in property <keys> k-zoom-in;
+    in property <keys> k-zoom-out;
+    in property <keys> k-zoom-reset;
+    in property <keys> k-rename;
+    in property <keys> k-delete;
+    in property <keys> k-undo;
+    in property <keys> k-redo;
+    in property <keys> k-toggle;
+    in property <keys> k-next;
+    in property <keys> k-up;
+    in property <keys> k-down;
+    /// Le stesse, scritte nei menu.
+    in property <string> t-rename;
+    in property <string> t-delete;
+    in property <string> t-undo;
+    in property <string> t-save;
+    in property <string> t-redo;
+
+    in property <[Row]> rows;
+    in property <[Side]> side;
+    in property <[Tab]> tabs;
+    in property <[Hist]> history;
+    in property <[Prop]> proposals;
+    in property <[Item]> deps;
+    in property <[Att]> files;
+    in property <[Slice]> states;
+    in property <[Slice]> prios;
+    in property <[Plan]> plans;
+    in property <[Due]> dues;
+    in-out property <string> view: "tree"; // tree | dashboard | history | proposals | settings
+
+    in property <int> project-id;
+    in property <string> project-name;
+    in property <string> project-note;
+    in property <int> done;
+    in property <int> total;
+    in property <int> overdue;
+    in property <int> tab-id;
+    in property <string> message;
+    in property <bool> message-error;
+    in property <string> saved;
+    in property <bool> can-undo;
+    in property <bool> can-redo;
+    in property <string> list-note;
+
+    in-out property <int> sel;
+    in-out property <int> edit-id;
+    in-out property <string> edit-text;
+    /// Riga che si sta rinominando, -1 se non è nell'elenco.
+    in-out property <int> edit-row: -1;
+    in-out property <bool> unsaved;
+    in property <string> fatal;
+    /// Esc durante un trascinamento: il rilascio non sposta nulla.
+    property <bool> drag-off;
+    /// Finestre con testo da non perdere: si chiudono solo scegliendo.
+    /// Barra stretta: restano le icone, il nome si legge fermandosi sopra.
+    property <bool> tight: root.width < 880px * Theme.k;
+    property <bool> asks: root.dialog == "conflict" || root.dialog == "lost" || root.dialog == "close";
+    in-out property <string> query;
+    in-out property <bool> filters-open;
+    in-out property <int> f-status;
+    in-out property <int> f-prio;
+    in-out property <int> f-who;
+    in-out property <int> f-tag;
+    in-out property <bool> f-overdue;
+    in property <[string]> who-list;
+    in property <[string]> tag-list;
+
+    in-out property <string> d-title;
+    in-out property <string> d-note;
+    in-out property <int> d-kind;
+    in-out property <int> d-status;
+    in-out property <int> d-prio;
+    in-out property <string> d-who;
+    in-out property <string> d-due;
+    in-out property <string> d-tags;
+    in-out property <string> d-dep;
+    in-out property <int> panel-tab;
+    in property <string> cal-title;
+    in property <[int]> cal-days;
+    in property <int> cal-day;
+
+    in-out property <string> dialog;
+    in-out property <string> dlg-name;
+    in-out property <string> dlg-note;
+    in-out property <string> dlg-mine;
+    in-out property <string> dlg-other;
+    in-out property <int> dlg-id;
+    in property <string> db-path;
+    in property <string> mcp-json;
+
+    /// Un solo ingresso verso Rust: azione, id, testo.
+    callback act(string, int, string);
+    pure callback payload(int) -> data-transfer;
+    callback drop(data-transfer, int, int);
+
+    public function focus-tree() { keys.focus(); }
+    public function show-row(i: int) {
+        if (i >= 0) {
+            if (i * Theme.row < -list.content-y) {
+                list.content-y = -i * Theme.row;
+            } else if ((i + 1) * Theme.row > -list.content-y + list.visible-height) {
+                list.content-y = list.visible-height - (i + 1) * Theme.row;
+            }
+        }
+    }
+    function open-dialog(kind: string, name: string, note: string) {
+        root.act("flush", 0, "");
+        root.dlg-name = name;
+        root.dlg-note = note;
+        root.dlg-template = 0;
+        root.dialog = kind;
+    }
+
+    MenuBar {
+        Menu {
+            title: @tr("File");
+            MenuItem { title: @tr("Nuovo progetto…"); icon: @image-url("icons/create_new_folder.svg"); shortcut: root.k-new-project; activated => { root.open-dialog("new", "", ""); } }
+            MenuItem { title: @tr("Modifica progetto…"); icon: @image-url("icons/edit.svg"); enabled: root.project-id != 0; activated => { root.open-dialog("edit", root.project-name, root.project-note); } }
+            MenuItem { title: @tr("Elimina progetto…"); icon: @image-url("icons/delete.svg"); enabled: root.project-id != 0; activated => { root.open-dialog("delete", "", ""); } }
+            MenuSeparator { }
+            MenuItem { title: @tr("Salva"); icon: @image-url("icons/save.svg"); shortcut: root.k-save; activated => { root.act("save", 0, ""); } }
+            MenuItem { title: @tr("Apri workspace…"); icon: @image-url("icons/folder_open.svg"); shortcut: root.k-open; activated => { root.act("open", 0, ""); } }
+            MenuItem { title: @tr("Backup…"); icon: @image-url("icons/backup.svg"); activated => { root.act("backup", 0, ""); } }
+            Menu {
+                title: @tr("Esporta progetto");
+                icon: @image-url("icons/output.svg");
+                MenuItem { title: @tr("Markdown…"); icon: @image-url("icons/article.svg"); enabled: root.project-id != 0; activated => { root.act("export", 0, "md"); } }
+                MenuItem { title: @tr("JSON…"); icon: @image-url("icons/data_object.svg"); enabled: root.project-id != 0; activated => { root.act("export", 0, "json"); } }
+            }
+            MenuSeparator { }
+            MenuItem { title: @tr("Impostazioni"); icon: @image-url("icons/settings.svg"); shortcut: root.k-settings; activated => { root.act("view", 0, "settings"); } }
+            MenuSeparator { }
+            MenuItem { title: @tr("Esci"); icon: @image-url("icons/logout.svg"); activated => { root.act("quit", 0, ""); } }
+        }
+        Menu {
+            title: @tr("Modifica");
+            MenuItem { title: @tr("Annulla") + root.t-undo; icon: @image-url("icons/undo.svg"); enabled: root.can-undo; activated => { root.act("undo", 0, ""); } }
+            MenuItem { title: @tr("Ripeti") + root.t-redo; icon: @image-url("icons/redo.svg"); enabled: root.can-redo; activated => { root.act("redo", 0, ""); } }
+            MenuSeparator { }
+            MenuItem { title: @tr("Nuova attività"); icon: @image-url("icons/add.svg"); shortcut: root.k-new; enabled: root.project-id != 0; activated => { root.act("add", 0, ""); } }
+            MenuItem { title: @tr("Nuova sottoattività"); icon: @image-url("icons/subdirectory_arrow_right.svg"); shortcut: root.k-sub; enabled: root.sel != 0 && root.view == "tree"; activated => { root.act("add-sub", root.sel, ""); } }
+            MenuItem { title: @tr("Rinomina") + root.t-rename; icon: @image-url("icons/drive_file_rename_outline.svg"); enabled: root.sel != 0 && root.view == "tree"; activated => { root.act("rename", root.sel, ""); } }
+            MenuItem { title: @tr("Elimina") + root.t-delete; icon: @image-url("icons/delete.svg"); enabled: root.sel != 0 && root.view == "tree"; activated => { root.act("delete", root.sel, ""); } }
+            MenuSeparator { }
+            MenuItem { title: @tr("Cerca"); icon: @image-url("icons/search.svg"); shortcut: root.k-find; activated => { search.focus(); search.select-all(); } }
+        }
+        Menu {
+            title: @tr("Visualizza");
+            MenuItem { title: @tr("Attività"); icon: @image-url("icons/checklist.svg"); activated => { root.act("view", 0, "tree"); } }
+            MenuItem { title: @tr("Dashboard"); icon: @image-url("icons/dashboard.svg"); activated => { root.act("view", 0, "dashboard"); } }
+            MenuItem { title: @tr("Proposte"); icon: @image-url("icons/inbox.svg"); activated => { root.act("view", 0, "proposals"); } }
+            MenuItem { title: @tr("Cronologia"); icon: @image-url("icons/history.svg"); activated => { root.act("view", 0, "history"); } }
+            MenuSeparator { }
+            MenuItem { title: @tr("Espandi tutto"); icon: @image-url("icons/unfold_more.svg"); activated => { root.act("expand-all", 0, ""); } }
+            MenuItem { title: @tr("Comprimi tutto"); icon: @image-url("icons/unfold_less.svg"); activated => { root.act("collapse-all", 0, ""); } }
+            MenuSeparator { }
+            MenuItem { title: @tr("Ingrandisci"); icon: @image-url("icons/add.svg"); shortcut: root.k-zoom-in; activated => { root.act("zoom", 1, ""); } }
+            MenuItem { title: @tr("Rimpicciolisci"); icon: @image-url("icons/remove.svg"); shortcut: root.k-zoom-out; activated => { root.act("zoom", -1, ""); } }
+            MenuItem { title: @tr("Dimensione normale"); icon: @image-url("icons/restart_alt.svg"); shortcut: root.k-zoom-reset; activated => { root.act("zoom", 0, ""); } }
+        }
+        Menu {
+            title: @tr("Aiuto");
+            MenuItem { title: @tr("Collega un'AI (MCP)"); icon: @image-url("icons/smart_toy.svg"); activated => { root.act("settings", 7, ""); } }
+            MenuItem { title: @tr("Informazioni"); icon: @image-url("icons/info.svg"); activated => { root.open-dialog("about", "", ""); } }
+        }
+    }
+
+    VerticalLayout {
+        // Senza, la finestra si misurerebbe su questo contenuto, che dipende dalla sua altezza.
+        x: 0;
+        // Barra degli strumenti
+        Rectangle {
+            height: 46px;
+            background: Theme.panel;
+            HorizontalLayout {
+                padding: 7px;
+                spacing: 4px;
+                Btn { icon: @image-url("icons/add.svg"); tint: Theme.green; label: root.tight ? "" : @tr("Nuova"); hint: @tr("Nuova attività"); enabled: root.project-id != 0; clicked => { root.act("add", 0, ""); } }
+                Btn { icon: @image-url("icons/subdirectory_arrow_right.svg"); label: root.tight ? "" : @tr("Sottoattività"); hint: @tr("Nuova sottoattività"); enabled: root.sel != 0 && root.view == "tree"; clicked => { root.act("add-sub", root.sel, ""); } }
+                Btn { icon: @image-url("icons/delete.svg"); tint: Theme.red; label: root.tight ? "" : @tr("Elimina"); hint: @tr("Elimina"); enabled: root.sel != 0 && root.view == "tree"; clicked => { root.act("delete", root.sel, ""); } }
+                Btn { icon: @image-url("icons/save.svg"); label: root.tight ? "" : @tr("Salva"); hint: @tr("Salva") + root.t-save; clicked => { root.act("save", 0, ""); } }
+                Btn { icon: @image-url("icons/undo.svg"); hint: @tr("Annulla"); enabled: root.can-undo; clicked => { root.act("undo", 0, ""); } }
+                Btn { icon: @image-url("icons/redo.svg"); hint: @tr("Ripeti"); enabled: root.can-redo; clicked => { root.act("redo", 0, ""); } }
+                Rectangle { width: 8px; }
+                VerticalLayout { alignment: center; Icon { source: @image-url("icons/search.svg"); tint: Theme.dim; } }
+                search := LineEdit {
+                    max-width: 320px;
+                    min-width: 140px;
+                    horizontal-stretch: 1;
+                    placeholder-text: @tr("Cerca attività…");
+                    text <=> root.query;
+                    edited => { root.act("query", 0, ""); }
+                    key-pressed(e) => {
+                        if (e.text == Key.Escape) { root.query = ""; root.act("filter", 0, ""); keys.focus(); return accept; }
+                        reject
+                    }
+                }
+                Btn { icon: @image-url("icons/filter_alt.svg"); label: root.tight ? "" : @tr("Filtri"); hint: @tr("Filtri"); active: root.filters-open; clicked => { root.filters-open = !root.filters-open; if (!root.filters-open) { root.act("clear-filters", 0, ""); } } }
+                Rectangle { horizontal-stretch: 1; }
+                VerticalLayout { alignment: center; Icon { size: 18px; source: root.unsaved ? @image-url("icons/error.svg") : root.saved == "" ? @image-url("icons/edit.svg") : @image-url("icons/task_alt.svg"); tint: root.unsaved ? Theme.red : root.saved == "" ? Theme.orange : Theme.green; } }
+                Label { text: root.unsaved ? @tr("Testo non salvato") : root.saved == "" ? @tr("Modifica in corso") : @tr("Salvato {}", root.saved); color: root.unsaved ? Theme.red : Theme.dim; overflow: clip; }
+                if root.unsaved: Btn { icon: @image-url("icons/save.svg"); label: @tr("Riprova"); clicked => { root.act("flush", 0, ""); } }
+                if root.unsaved: Btn { icon: @image-url("icons/delete.svg"); label: @tr("Scarta"); hint: @tr("Scarta il testo non salvato"); clicked => { root.act("discard", 0, ""); } }
+                McpLight { state: root.mcp-state; text: root.mcp-text; clicked => { root.act("settings", 7, ""); } }
+            }
+            Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
+        }
+        if root.filters-open: Rectangle {
+            height: 46px;
+            HorizontalLayout {
+                padding: 7px;
+                padding-left: 12px;
+                spacing: 8px;
+                VerticalLayout { alignment: center; Icon { source: @image-url("icons/timelapse.svg"); tint: Theme.dim; size: 18px; } }
+                Label { text: @tr("Stato"); }
+                ComboBox { width: 125px; model: [@tr("Tutti"), @tr("Da fare"), @tr("In corso"), @tr("Bloccata"), @tr("Completata"), @tr("Annullata")]; current-index <=> root.f-status; selected => { root.act("filter", 0, ""); } }
+                VerticalLayout { alignment: center; Icon { source: @image-url("icons/flag.svg"); tint: Theme.dim; size: 18px; } }
+                Label { text: @tr("Priorità"); }
+                ComboBox { width: 115px; model: [@tr("Tutte"), @tr("Nessuna"), @tr("Bassa"), @tr("Media"), @tr("Alta"), @tr("Critica")]; current-index <=> root.f-prio; selected => { root.act("filter", 0, ""); } }
+                VerticalLayout { alignment: center; Icon { source: @image-url("icons/person.svg"); tint: Theme.dim; size: 18px; } }
+                Label { text: @tr("Assegnato"); }
+                ComboBox { width: 125px; model: root.who-list; current-index <=> root.f-who; selected => { root.act("filter", 0, ""); } }
+                VerticalLayout { alignment: center; Icon { source: @image-url("icons/sell.svg"); tint: Theme.dim; size: 18px; } }
+                Label { text: @tr("Tag"); }
+                ComboBox { width: 125px; model: root.tag-list; current-index <=> root.f-tag; selected => { root.act("filter", 0, ""); } }
+                CheckBox { text: @tr("Scadute"); checked <=> root.f-overdue; toggled => { root.act("filter", 0, ""); } }
+                Btn { icon: @image-url("icons/filter_alt_off.svg"); label: @tr("Azzera"); clicked => { root.act("clear-filters", 0, ""); } }
+                Rectangle { horizontal-stretch: 1; }
+            }
+            Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
+        }
+
+        HorizontalLayout {
+            vertical-stretch: 1;
+            if root.view == "settings": SettingsView {
+                cats: root.cats;
+                opts: root.opts;
+                cat: root.cat;
+                wide: root.width > 1000px;
+                query <=> root.opt-query;
+                mcp-state: root.mcp-state;
+                mcp-json: root.mcp-json;
+                back => { root.act("view", 0, "back"); keys.focus(); }
+                pick(i) => { root.act("settings", i, ""); }
+                search => { root.act("opt-search", 0, ""); }
+                set(k, v) => { root.set-opt(k, v); }
+                key-taken(k, t, c, a, s) => { root.key-taken(k, t, c, a, s); }
+                copied => { root.act("copied", 0, ""); }
+            }
+
+            // Colonna sinistra
+            if root.view != "settings": Rectangle {
+                width: 215px;
+                background: Theme.panel;
+                VerticalLayout {
+                    padding: 8px;
+                    spacing: 2px;
+                    HorizontalLayout {
+                        height: 32px;
+                        padding-left: 6px;
+                        Label { text: @tr("Progetti"); font-weight: 600; horizontal-stretch: 1; }
+                        Btn { icon: @image-url("icons/create_new_folder.svg"); hint: @tr("Nuovo progetto"); clicked => { root.open-dialog("new", "", ""); } }
+                    }
+                    ListView {
+                        vertical-stretch: 1;
+                        for s in root.side: Rectangle {
+                            height: 30px;
+                            border-radius: Theme.r;
+                            background: s.active ? Theme.sel : st.has-hover ? Theme.hover : transparent;
+                            accessible-role: button;
+                            accessible-label: s.title;
+                            accessible-action-default => { st.clicked(); }
+                            Icon { x: 8px; source: @image-url("icons/folder.svg"); tint: s.active ? Theme.blue : Theme.dim; }
+                            Label { x: 34px; width: parent.width - self.x - 6px; height: 100%; text: s.title; font-weight: s.active ? 600 : 400; }
+                            st := TouchArea { clicked => { root.act("project", s.id, ""); } }
+                        }
+                    }
+                    Rectangle { height: 1px; background: Theme.line; }
+                    Rectangle { height: 4px; }
+                    NavItem { icon: @image-url("icons/checklist.svg"); text: @tr("Attività"); active: root.view == "tree"; clicked => { root.act("view", 0, "tree"); } }
+                    NavItem { icon: @image-url("icons/dashboard.svg"); text: @tr("Dashboard"); active: root.view == "dashboard"; clicked => { root.act("view", 0, "dashboard"); } }
+                    NavItem { icon: @image-url("icons/inbox.svg"); text: @tr("Proposte"); badge: root.proposals.length == 0 ? "" : root.proposals.length; active: root.view == "proposals"; clicked => { root.act("view", 0, "proposals"); } }
+                    NavItem { icon: @image-url("icons/history.svg"); text: @tr("Cronologia"); active: root.view == "history"; clicked => { root.act("view", 0, "history"); } }
+                    NavItem { icon: @image-url("icons/settings.svg"); text: @tr("Impostazioni"); active: root.view == "settings"; clicked => { root.act("view", 0, "settings"); } }
+                }
+                Rectangle { x: parent.width - 1px; width: 1px; background: Theme.line; }
+            }
+
+            // Centro
+            Rectangle {
+                visible: root.view != "settings";
+                horizontal-stretch: root.view == "settings" ? 0 : 1;
+                min-width: root.view == "settings" ? 0px : 300px;
+                max-width: root.view == "settings" ? 0px : 100000px;
+                clip: true;
+
+                if root.fatal != "": Rectangle {
+                    z: 1;
+                    background: Theme.bg;
+                    VerticalLayout {
+                        padding: 40px;
+                        spacing: 14px;
+                        alignment: center;
+                        HorizontalLayout { alignment: center; Icon { size: 40px; source: @image-url("icons/error.svg"); tint: Theme.red; } }
+                        Text { text: @tr("Non riesco a leggere questo workspace"); font-size: Theme.fs + 9px; font-weight: 600; color: Theme.text; horizontal-alignment: center; }
+                        Text { text: @tr("Il file può essere rovinato. Non ho cancellato nulla: fanne una copia, poi apri un backup.") + "\n\n" + root.db-path + "\n" + root.fatal; color: Theme.dim; wrap: word-wrap; horizontal-alignment: center; }
+                        HorizontalLayout { alignment: center; Button { text: @tr("Apri un backup…"); icon: @image-url("icons/folder_open.svg"); colorize-icon: true; primary: true; clicked => { root.act("open", 0, ""); } } }
+                    }
+                }
+
+                if root.fatal == "" && root.project-id == 0 && root.view != "proposals": VerticalLayout {
+                    alignment: center;
+                    spacing: 14px;
+                    Text { text: @tr("Nessun progetto"); font-size: Theme.fs + 9px; font-weight: 600; color: Theme.text; horizontal-alignment: center; }
+                    Text { text: @tr("Creane uno qui, oppure collega un'AI e fallo creare a lei."); color: Theme.dim; horizontal-alignment: center; }
+                    HorizontalLayout {
+                        alignment: center;
+                        spacing: 10px;
+                        Button { text: @tr("Nuovo progetto"); icon: @image-url("icons/create_new_folder.svg"); colorize-icon: true; primary: true; clicked => { root.open-dialog("new", "", ""); } }
+                        Button { text: @tr("Collega un'AI"); icon: @image-url("icons/smart_toy.svg"); colorize-icon: true; clicked => { root.act("settings", 7, ""); } }
+                    }
+                }
+
+                VerticalLayout {
+                    visible: root.view == "tree" && root.project-id != 0;
+                    // Schede
+                    Rectangle {
+                        height: 40px;
+                        background: Theme.panel;
+                        HorizontalLayout {
+                            padding-left: 6px;
+                            padding-top: 5px;
+                            tf := Flickable {
+                                horizontal-stretch: 1;
+                                content-width: max(self.width, tl.preferred-width);
+                                tl := HorizontalLayout {
+                                    alignment: start;
+                                    spacing: 3px;
+                                    for t in root.tabs: Rectangle {
+                                        border-top-left-radius: Theme.r * 1.1;
+                                        border-top-right-radius: Theme.r * 1.1;
+                                        background: t.id == root.tab-id ? Theme.bg : tt.has-hover ? Theme.hover : transparent;
+                                        max-width: 220px;
+                                        accessible-role: tab;
+                                        accessible-label: t.title;
+                                        accessible-action-default => { tt.clicked(); }
+                                        tt := TouchArea { clicked => { root.act("tab", t.id, ""); } }
+                                        HorizontalLayout {
+                                            padding-left: 12px;
+                                            padding-right: t.id == 0 ? 14px : 4px;
+                                            spacing: 6px;
+                                            if t.id == 0: VerticalLayout { alignment: center; Icon { source: @image-url("icons/home.svg"); size: 16px; tint: t.id == root.tab-id ? Theme.blue : Theme.dim; } }
+                                            Label { text: t.title; color: t.id == root.tab-id ? Theme.blue : Theme.text; font-weight: t.id == root.tab-id ? 600 : 400; }
+                                            if t.id != 0: VerticalLayout { alignment: center; Btn { height: 22px; min-width: 22px; icon-size: 16px; icon: @image-url("icons/close.svg"); hint: @tr("Chiudi scheda {}", t.title); clicked => { root.act("close-tab", t.id, ""); } } }
+                                        }
+                                        if t.id == root.tab-id: Rectangle { y: 0; height: 2px; background: Theme.blue; }
+                                    }
+                                    Btn { icon: @image-url("icons/add.svg"); icon-size: 18px; hint: @tr("Nuova scheda"); clicked => { root.act("add-tab", 0, ""); } }
+                                }
+                            }
+                        }
+                    }
+                    // Intestazione
+                    Rectangle {
+                        height: 62px;
+                        HorizontalLayout {
+                            padding-left: 16px;
+                            padding-right: 16px;
+                            spacing: 14px;
+                            VerticalLayout {
+                                alignment: center;
+                                horizontal-stretch: 1;
+                                min-width: 80px;
+                                Label { text: root.project-name; font-size: Theme.fs + 5px; font-weight: 700; }
+                                if root.project-note != "": Label { text: root.project-note; color: Theme.dim; }
+                            }
+                            Label { text: (root.total == 0 ? 0 : floor(root.done * 100 / root.total)) + "%"; font-size: Theme.fs + 5px; font-weight: 700; overflow: clip; }
+                            VerticalLayout { alignment: center; Bar { width: 150px; value: root.total == 0 ? 0 : root.done / root.total; } }
+                            Label { text: root.done + " / " + root.total; overflow: clip; }
+                            if root.overdue > 0: HorizontalLayout {
+                                spacing: 5px;
+                                VerticalLayout { alignment: center; Icon { source: @image-url("icons/warning.svg"); tint: Theme.orange; } }
+                                Label { text: root.overdue == 1 ? @tr("{} scaduta", root.overdue) : @tr("{} scadute", root.overdue); overflow: clip; }
+                            }
+                        }
+                    }
+                    // Tabella
+                    table := Rectangle {
+                        vertical-stretch: 1;
+                        property <bool> wide: self.width > 640px;
+                        property <length> c-num: root.w-num * Theme.k;
+                        property <length> c-state: root.w-state * Theme.k;
+                        property <length> c-prio: root.w-prio * Theme.k;
+                        property <length> c-due: root.w-due * Theme.k;
+                        property <length> c-who: self.wide ? root.w-who * Theme.k : 0px;
+                        property <length> c-title: max(120px, self.width - c-num - c-state - c-prio - c-due - c-who - 14px);
+                        /// Inizio della colonna al posto `o`, dopo il titolo.
+                        pure function at(o: int) -> length {
+                            table.c-num + table.c-title + (root.o-state < o ? table.c-state : 0px) + (root.o-prio < o ? table.c-prio : 0px)
+                                + (root.o-due < o ? table.c-due : 0px) + (root.o-who < o ? table.c-who : 0px)
+                        }
+                        property <int> from: -1;
+                        property <int> drop;
+                        /// Posto tra le altre colonne per il punto `x`: quante hanno il centro più a sinistra.
+                        pure function slot(x: length, me: int) -> int {
+                            (root.o-state != me && table.at(root.o-state) + table.c-state / 2 < x ? 1 : 0) + (root.o-prio != me && table.at(root.o-prio) + table.c-prio / 2 < x ? 1 : 0)
+                                + (root.o-due != me && table.at(root.o-due) + table.c-due / 2 < x ? 1 : 0) + (root.o-who != me && table.at(root.o-who) + table.c-who / 2 < x ? 1 : 0)
+                        }
+                        VerticalLayout {
+                            Rectangle {
+                                height: 32px;
+                                background: Theme.panel;
+                                if table.c-num > 0: Label { x: 12px; width: table.c-num - 14px; height: 100%; text: "#"; color: Theme.dim; }
+                                Label { x: table.c-num; width: table.c-title; height: 100%; text: table.c-num > 0 ? @tr("Attività") : "   " + @tr("Attività"); color: Theme.dim; }
+                                if table.c-num > 0: Grip { x: table.c-num - 10px; way: 1; w <=> root.w-num; low: root.w-min[4]; high: root.w-max[4]; sized => { root.act("col-size", root.w-num / 1px, "num"); } }
+                                if table.c-state > 0: Head { x: table.at(root.o-state); width: table.c-state; text: @tr("Stato"); w <=> root.w-state; low: root.w-min[root.o-state]; high: min(root.w-max[root.o-state], root.w-state + max(0px, table.c-title - 120px) / Theme.k); sized => { root.act("col-size", self.w / 1px, "state"); } moving(p) => { table.drop = table.slot(p - table.absolute-position.x, root.o-state); table.from = root.o-state; } moved => { root.act("col-move", table.drop, "state"); table.from = -1; } dropped => { table.from = -1; } }
+                                if table.c-prio > 0: Head { x: table.at(root.o-prio); width: table.c-prio; text: @tr("Priorità"); w <=> root.w-prio; low: root.w-min[root.o-prio]; high: min(root.w-max[root.o-prio], root.w-prio + max(0px, table.c-title - 120px) / Theme.k); sized => { root.act("col-size", self.w / 1px, "prio"); } moving(p) => { table.drop = table.slot(p - table.absolute-position.x, root.o-prio); table.from = root.o-prio; } moved => { root.act("col-move", table.drop, "prio"); table.from = -1; } dropped => { table.from = -1; } }
+                                if table.c-due > 0: Head { x: table.at(root.o-due); width: table.c-due; text: @tr("Scadenza"); w <=> root.w-due; low: root.w-min[root.o-due]; high: min(root.w-max[root.o-due], root.w-due + max(0px, table.c-title - 120px) / Theme.k); sized => { root.act("col-size", self.w / 1px, "due"); } moving(p) => { table.drop = table.slot(p - table.absolute-position.x, root.o-due); table.from = root.o-due; } moved => { root.act("col-move", table.drop, "due"); table.from = -1; } dropped => { table.from = -1; } }
+                                if table.c-who > 0: Head { x: table.at(root.o-who); width: table.c-who; text: @tr("Assegnato"); w <=> root.w-who; low: root.w-min[root.o-who]; high: min(root.w-max[root.o-who], root.w-who + max(0px, table.c-title - 120px) / Theme.k); sized => { root.act("col-size", self.w / 1px, "who"); } moving(p) => { table.drop = table.slot(p - table.absolute-position.x, root.o-who); table.from = root.o-who; } moved => { root.act("col-move", table.drop, "who"); table.from = -1; } dropped => { table.from = -1; } }
+                                if table.from >= 0: Rectangle { x: table.at(table.drop > table.from ? table.drop + 1 : table.drop) - 6px; width: 3px; background: Theme.blue; }
+                                Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
+                            }
+                            keys := FocusScope {
+                                vertical-stretch: 1;
+                                key-pressed(e) => {
+                                    if (e.text == Key.Escape) { root.drag-off = true; return accept; }
+                                    if (e.text == Key.UpArrow) { root.act("up", root.sel, ""); return accept; }
+                                    if (e.text == Key.DownArrow) { root.act("down", root.sel, ""); return accept; }
+                                    if (e.text == Key.LeftArrow) { root.act("left", root.sel, ""); return accept; }
+                                    if (e.text == Key.RightArrow) { root.act("right", root.sel, ""); return accept; }
+                                    reject
+                                }
+                                KeyBinding { keys: root.k-delete; activated => { root.act("delete", root.sel, ""); } }
+                                KeyBinding { keys: root.k-rename; activated => { root.act("rename", root.sel, ""); } }
+                                KeyBinding { keys: root.k-next; activated => { root.act("add", 0, ""); } }
+                                KeyBinding { keys: root.k-toggle; activated => { root.act("toggle", root.sel, ""); } }
+                                KeyBinding { keys: root.k-undo; activated => { root.act("undo", 0, ""); } }
+                                KeyBinding { keys: root.k-redo; activated => { root.act("redo", 0, ""); } }
+                                KeyBinding { keys: root.k-up; activated => { root.act("move-up", root.sel, ""); } }
+                                KeyBinding { keys: root.k-down; activated => { root.act("move-down", root.sel, ""); } }
+                                cm := ContextMenuArea {
+                                    enabled: false;
+                                    Menu {
+                                        MenuItem { title: @tr("Nuova sottoattività"); icon: @image-url("icons/subdirectory_arrow_right.svg"); activated => { root.act("add-sub", root.sel, ""); } }
+                                        MenuItem { title: @tr("Rinomina"); icon: @image-url("icons/drive_file_rename_outline.svg"); activated => { root.act("rename", root.sel, ""); } }
+                                        MenuItem { title: @tr("Mostra nell'albero"); icon: @image-url("icons/account_tree.svg"); activated => { root.act("reveal", root.sel, ""); } }
+                                        Menu {
+                                            title: @tr("Stato");
+                                            icon: @image-url("icons/timelapse.svg");
+                                            MenuItem { title: @tr("Da fare"); icon: @image-url("icons/radio_button_unchecked.svg"); activated => { root.act("status", root.sel, "todo"); } }
+                                            MenuItem { title: @tr("In corso"); icon: @image-url("icons/timelapse.svg"); activated => { root.act("status", root.sel, "doing"); } }
+                                            MenuItem { title: @tr("Bloccata"); icon: @image-url("icons/block.svg"); activated => { root.act("status", root.sel, "blocked"); } }
+                                            MenuItem { title: @tr("Completata"); icon: @image-url("icons/check_circle.svg"); activated => { root.act("status", root.sel, "done"); } }
+                                            MenuItem { title: @tr("Annullata"); icon: @image-url("icons/cancel.svg"); activated => { root.act("status", root.sel, "cancelled"); } }
+                                        }
+                                        MenuSeparator { }
+                                        MenuItem { title: @tr("Elimina"); icon: @image-url("icons/delete.svg"); activated => { root.act("delete", root.sel, ""); } }
+                                    }
+                                    list := ListView {
+                                        width: 100%;
+                                        height: 100%;
+                                        for r[i] in root.rows: row := Rectangle {
+                                            height: Theme.row;
+                                            property <int> zone: 1;
+                                            property <length> indent: 6px + min(r.depth, 14) * 20px;
+                                            background: root.sel == r.id ? Theme.sel : rt.has-hover ? Theme.hover : Theme.zebra && mod(i, 2) == 1 ? Theme.panel : Theme.bg;
+                                            accessible-role: list-item;
+                                            accessible-item-selectable: true;
+                                            accessible-item-selected: root.sel == r.id;
+                                            accessible-item-index: i;
+                                            accessible-action-default => { root.act("select", r.id, ""); }
+                                            accessible-label: r.title;
+                                            DragArea {
+                                                allow-move: true;
+                                                enabled: root.edit-id != r.id && r.path == "";
+                                                data: root.payload(r.id);
+                                                rt := TouchArea {
+                                                    pointer-event(e) => {
+                                                        if (e.kind == PointerEventKind.down) {
+                                                            keys.focus();
+                                                            root.drag-off = false;
+                                                            root.act("select", r.id, "");
+                                                            if (e.button == PointerEventButton.right) {
+                                                                cm.show({ x: self.absolute-position.x + self.mouse-x - cm.absolute-position.x, y: self.absolute-position.y + self.mouse-y - cm.absolute-position.y });
+                                                            }
+                                                        }
+                                                    }
+                                                    double-clicked => { root.act("double", r.id, ""); }
+                                                }
+                                            }
+                                            DropArea {
+                                                enabled: r.path == "";
+                                                can-drop(e) => {
+                                                    row.zone = e.position.y < row.height * 0.27 ? 0 : e.position.y > row.height * 0.73 ? 2 : 1;
+                                                    return root.drag-off ? DragAction.none : DragAction.move;
+                                                }
+                                                dropped(e) => { if (root.drag-off) { return DragAction.none; } root.drop(e.data, r.id, row.zone); return DragAction.move; }
+                                                if self.has-drag && !root.drag-off && row.zone == 1: Rectangle { border-width: 2px; border-color: Theme.blue; border-radius: 4px; }
+                                                if self.has-drag && !root.drag-off && row.zone != 1: Rectangle { y: row.zone == 0 ? 0 : parent.height - 3px; x: table.c-num + row.indent; height: 3px; background: Theme.blue; }
+                                            }
+                                            if Theme.guides: Rectangle {
+                                                for g in min(r.depth, 14): Rectangle { x: table.c-num + 11px + g * 20px; width: 1px; background: Theme.line; }
+                                            }
+                                            if Theme.strong-focus && root.sel == r.id: Rectangle { border-width: 2px; border-color: Theme.blue; border-radius: Theme.r * 0.6; }
+                                            if table.c-num > 0: Label { x: 12px; width: table.c-num - 14px; height: 100%; text: r.num; color: Theme.dim; font-size: Theme.fs - 1px; }
+                                            if r.kids: Rectangle {
+                                                x: table.c-num + row.indent - 6px;
+                                                width: 22px;
+                                                accessible-role: button;
+                                                accessible-label: r.open ? @tr("Comprimi {}", r.title) : @tr("Espandi {}", r.title);
+                                                accessible-action-default => { ot.clicked(); }
+                                                Icon { source: r.open ? @image-url("icons/expand_more.svg") : @image-url("icons/chevron_right.svg"); size: 20px; tint: Theme.dim; }
+                                                ot := TouchArea { clicked => { root.act("open-close", r.id, ""); } }
+                                            }
+                                            Check { x: table.c-num + row.indent + 18px; state: r.check; label: @tr("Fatta: {}", r.title); clicked => { root.act("toggle", r.id, ""); } }
+                                            if root.edit-id != r.id && r.kind > 0: Icon { x: table.c-num + row.indent + 42px; size: 18px; source: Theme.kind-icon[r.kind]; tint: Theme.kind-color[r.kind]; }
+                                            if root.edit-id != r.id: title := Label {
+                                                x: table.c-num + row.indent + (r.kind > 0 ? 64px : 44px);
+                                                width: table.c-title + table.c-num - self.x - 4px;
+                                                height: 100%;
+                                                text: r.path == "" ? r.title : r.title + "   ‹ " + r.path;
+                                                font-weight: r.kids ? 600 : 400;
+                                                color: r.status == 4 || (r.status == 3 && Theme.done-style == 1) ? Theme.faint : Theme.text;
+                                                if r.status == 3 && Theme.done-style == 2: Rectangle { x: 0; y: parent.height / 2; width: min(title.width, title.preferred-width); height: 1px; background: Theme.dim; }
+                                            }
+                                            if root.edit-id == r.id: LineEdit {
+                                                x: table.c-num + row.indent + 38px;
+                                                y: (row.height - self.height) / 2;
+                                                width: table.c-title - row.indent - 42px;
+                                                height: min(32px, row.height);
+                                                text <=> root.edit-text;
+                                                init => { self.focus(); if (root.edit-text == r.title) { self.select-all(); } else { self.set-selection-offsets(9999, 9999); } }
+                                                edited => { root.act("editing", 0, ""); }
+                                                accepted => { root.act("flush", 0, ""); keys.focus(); }
+                                                key-pressed(e) => {
+                                                    if (e.text == Key.Escape) { root.act("cancel-edit", 0, ""); keys.focus(); return accept; }
+                                                    reject
+                                                }
+                                            }
+                                            if table.c-state > 0: Rectangle {
+                                                x: table.at(root.o-state);
+                                                width: table.c-state;
+                                                if r.kids: Bar { x: 0; width: max(20px, table.c-state - 65px * Theme.k); value: r.pct; }
+                                                if r.kids: Label { x: table.c-state - 57px * Theme.k; height: 100%; text: floor(r.pct * 100) + "%"; font-size: Theme.fs - 1px; }
+                                                if !r.kids: Icon { x: 0; size: 16px; source: Theme.status-icon[r.status]; tint: Theme.status-color[r.status]; }
+                                                if !r.kids: Label { x: 21px; width: parent.width - 25px; height: 100%; text: Theme.status[r.status]; color: Theme.dim; }
+                                            }
+                                            if table.c-prio > 0 && r.prio > 0: Pill { x: table.at(root.o-prio); text: Theme.prio[r.prio]; icon: Theme.prio-icon[r.prio]; fg: Theme.prio-fg[r.prio]; background: Theme.prio-bg[r.prio]; }
+                                            if table.c-due > 0 && r.due != "": Label { x: table.at(root.o-due); width: table.c-due - 4px; height: 100%; text: r.due; color: r.overdue ? Theme.red : r.soon ? Theme.warn-text : Theme.text; font-size: Theme.fs - 1px; }
+                                            if table.c-who > 0: Label { x: table.at(root.o-who); width: table.c-who - 4px; height: 100%; text: r.who; }
+                                            Rectangle { y: row.height - 1px; height: 1px; background: Theme.line.with-alpha(0.55); }
+                                        }
+                                    }
+                                }
+                                if root.rows.length == 0: Text {
+                                    text: root.list-note == "" ? @tr("Ancora nessuna attività. Premi «Nuova» per iniziare.") : root.list-note;
+                                    color: Theme.dim;
+                                }
+                            }
+                        }
+                    }
+                    if root.rows.length > 0 && root.list-note != "": Rectangle { height: 26px; background: Theme.orange.with-alpha(0.12); Label { x: 14px; height: 100%; text: root.list-note; color: Theme.dim; } }
+                }
+
+                if root.view == "dashboard" && root.project-id != 0: VerticalLayout {
+                    Label { height: 44px; text: "    " + root.project-name; font-size: Theme.fs + 5px; font-weight: 700; }
+                Charts {
+                    grid: true;
+                    vertical-stretch: 1;
+                    percent: root.total == 0 ? 0 : floor(root.done * 100 / root.total);
+                    states: root.states;
+                    prios: root.prios;
+                    plans: root.plans;
+                    dues: root.dues;
+                    slots: root.chart-slots;
+                    titles: root.chart-titles;
+                    bars: root.chart-bars;
+                    fold(i) => { root.act("chart-fold", i, ""); }
+                    cards: root.chart-cards;
+                    open-plan(id) => { root.act("tab", id, ""); keys.focus(); }
+                    open-due(id) => { root.act("reveal", id, ""); keys.focus(); }
+                }
+                }
+
+                if root.view == "history" && root.project-id != 0: VerticalLayout {
+                    padding: 16px;
+                    spacing: 8px;
+                    Label { text: @tr("Cronologia di {}", root.project-name); font-size: Theme.fs + 5px; font-weight: 700; height: 30px; }
+                    Label { text: @tr("Ultime 300 modifiche. Annullarne una ne scrive una nuova: la storia non si perde."); color: Theme.dim; height: max(20px, Theme.fs * 1.6); }
+                    ListView {
+                        vertical-stretch: 1;
+                        for h in root.history: Rectangle {
+                            height: 44px;
+                            HorizontalLayout {
+                                spacing: 12px;
+                                padding-right: 14px;
+                                opacity: h.undone ? 0.45 : 1;
+                                Label { width: 52px * Theme.k; text: @tr("rev {}", h.rev); color: Theme.dim; }
+                                Label { width: 118px * Theme.k; text: h.at; color: Theme.dim; }
+                                Label { width: 120px; text: h.actor; font-weight: 600; }
+                                Label { text: h.op; horizontal-stretch: 1; min-width: 60px; }
+                                if h.undone: Label { text: @tr("annullata"); color: Theme.dim; }
+                                if !h.undone && h.rev != "1": VerticalLayout { alignment: center; Button { text: @tr("Annulla"); icon: @image-url("icons/undo.svg"); colorize-icon: true; clicked => { root.act("undo-change", h.id, ""); } } }
+                            }
+                            Rectangle { y: 43px; height: 1px; background: Theme.line.with-alpha(0.55); }
+                        }
+                    }
+                }
+
+                if root.view == "proposals": VerticalLayout {
+                    padding: 16px;
+                    spacing: 8px;
+                    Label { text: @tr("Proposte degli agenti"); font-size: Theme.fs + 5px; font-weight: 700; height: 30px; }
+                    Label { text: @tr("Modifiche ed eliminazioni di voci esistenti, aggiunte di più di 50 voci, nuovi progetti e voci sotto attività finite aspettano il tuo sì."); color: Theme.dim; height: max(20px, Theme.fs * 1.6); }
+                    if root.proposals.length == 0: Label { text: @tr("Nessuna proposta in attesa."); vertical-stretch: 1; horizontal-alignment: center; color: Theme.dim; }
+                    if root.proposals.length > 0: ScrollView {
+                        vertical-stretch: 1;
+                        VerticalLayout {
+                            alignment: start;
+                            spacing: 12px;
+                            padding-right: 14px;
+                            for p in root.proposals: Rectangle {
+                                border-width: 1px;
+                                border-color: Theme.line;
+                                border-radius: Theme.r * 1.3;
+                                VerticalLayout {
+                                    padding: 14px;
+                                    spacing: 8px;
+                                    Label { text: p.title; font-weight: 600; }
+                                    Label { text: p.info; color: Theme.dim; }
+                                    if p.open && p.stale: Label { text: @tr("Il piano è cambiato dopo questa proposta. L'elenco qui sotto è già aggiornato."); color: Theme.warn-text; }
+                                    if p.open: Text { text: p.diff; color: Theme.text; font-family: "Consolas"; font-size: Theme.fs - 1px; wrap: word-wrap; }
+                                    // Si approva solo ciò che si è potuto leggere.
+                                    if !p.open: HorizontalLayout { alignment: start; Button { text: @tr("Mostra le modifiche"); icon: @image-url("icons/visibility.svg"); colorize-icon: true; clicked => { root.act("prop-open", p.id, ""); } } }
+                                    if p.open: HorizontalLayout {
+                                        alignment: start;
+                                        spacing: 8px;
+                                        Button { text: @tr("Approva"); icon: @image-url("icons/check.svg"); colorize-icon: true; primary: true; clicked => { root.act("approve", p.id, ""); } }
+                                        Button { text: @tr("Rifiuta"); icon: @image-url("icons/close.svg"); colorize-icon: true; clicked => { root.act("reject", p.id, ""); } }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Proprietà
+            if root.view == "tree" && root.sel != 0: Rectangle {
+                width: 292px * min(1.3, Theme.k);
+                background: Theme.panel;
+                Rectangle { x: 0; width: 1px; background: Theme.line; }
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 8px;
+                    HorizontalLayout {
+                        height: 32px;
+                        for name[i] in [@tr("Proprietà"), @tr("Dipendenze"), @tr("Allegati")]: Rectangle {
+                            accessible-role: tab;
+                            accessible-label: name;
+                            accessible-action-default => { pt.clicked(); }
+                            HorizontalLayout {
+                                alignment: center;
+                                spacing: 3px;
+                                VerticalLayout { alignment: center; Icon { size: 16px; source: [@image-url("icons/checklist.svg"), @image-url("icons/link.svg"), @image-url("icons/attach_file.svg")][i]; tint: root.panel-tab == i ? Theme.blue : Theme.dim; } }
+                                Label { text: name; font-size: Theme.fs - 1px; color: root.panel-tab == i ? Theme.blue : Theme.text; overflow: clip; }
+                            }
+                            Rectangle { y: parent.height - 2px; height: 2px; background: root.panel-tab == i ? Theme.blue : Theme.line; }
+                            pt := TouchArea { clicked => { root.act("flush", 0, ""); root.panel-tab = i; } }
+                        }
+                    }
+                    if root.panel-tab == 0: props := ScrollView {
+                        vertical-stretch: 1;
+                        VerticalLayout {
+                            width: props.visible-width;
+                            alignment: start;
+                            spacing: 6px;
+                            padding-right: 12px;
+                            Field { text: @tr("Titolo"); icon: @image-url("icons/drive_file_rename_outline.svg"); width: 200px; }
+                            LineEdit { min-width: 60px; horizontal-stretch: 1; text <=> root.d-title; edited => { root.act("draft", 0, "title"); } accepted => { root.act("flush", 0, ""); } changed has-focus => { if (!self.has-focus) { root.act("flush", 0, ""); } } }
+                            Field { text: @tr("Descrizione"); icon: @image-url("icons/description.svg"); width: 200px; }
+                            TextEdit { height: 130px; font-family: Theme.note-font; text <=> root.d-note; edited => { root.act("draft", 0, "note"); } changed has-focus => { if (!self.has-focus) { root.act("flush", 0, ""); } } }
+                            Rectangle { height: 2px; }
+                            HorizontalLayout { Field { text: @tr("Tipo"); icon: Theme.kind-icon[root.d-kind]; tint: Theme.kind-color[root.d-kind]; } ComboBox { min-width: 60px; horizontal-stretch: 1; model: Theme.kind; current-index <=> root.d-kind; selected => { root.act("combo", root.d-kind, "kind"); } } }
+                            HorizontalLayout { Field { text: @tr("Stato"); icon: Theme.status-icon[root.d-status]; tint: Theme.status-color[root.d-status]; } ComboBox { min-width: 60px; horizontal-stretch: 1; model: Theme.status; current-index <=> root.d-status; selected => { root.act("combo", root.d-status, "status"); } } }
+                            HorizontalLayout { Field { text: @tr("Priorità"); icon: Theme.prio-icon[root.d-prio]; tint: Theme.prio-fg[root.d-prio]; } ComboBox { min-width: 60px; horizontal-stretch: 1; model: Theme.prio; current-index <=> root.d-prio; selected => { root.act("combo", root.d-prio, "prio"); } } }
+                            HorizontalLayout { Field { text: @tr("Assegnato a"); icon: @image-url("icons/person.svg"); } LineEdit { min-width: 60px; horizontal-stretch: 1; text <=> root.d-who; edited => { root.act("draft", 0, "who"); } accepted => { root.act("flush", 0, ""); } changed has-focus => { if (!self.has-focus) { root.act("flush", 0, ""); } } } }
+                            HorizontalLayout {
+                                spacing: 2px;
+                                Field { width: 106px; text: @tr("Scadenza"); icon: @image-url("icons/event.svg"); }
+                                LineEdit { min-width: 60px; horizontal-stretch: 1; placeholder-text: root.date-hint; text <=> root.d-due; edited => { root.act("draft", 0, "due"); } accepted => { root.act("flush", 0, ""); } changed has-focus => { if (!self.has-focus) { root.act("flush", 0, ""); } } }
+                                Btn { icon: @image-url("icons/calendar_month.svg"); hint: @tr("Scegli la data"); clicked => { root.act("cal", 0, ""); picker.show(); } }
+                            }
+                            HorizontalLayout { Field { text: @tr("Tag"); icon: @image-url("icons/sell.svg"); } LineEdit { min-width: 60px; horizontal-stretch: 1; placeholder-text: @tr("ui, core"); text <=> root.d-tags; edited => { root.act("draft", 0, "tags"); } accepted => { root.act("flush", 0, ""); } changed has-focus => { if (!self.has-focus) { root.act("flush", 0, ""); } } } }
+                            Label { text: @tr("ID per l'AI: n{}", root.sel); color: Theme.dim; font-size: Theme.fs - 1px; }
+                        }
+                    }
+                    if root.panel-tab == 1: VerticalLayout {
+                        vertical-stretch: 1;
+                        spacing: 6px;
+                        Text { text: @tr("Questa attività dipende da:"); color: Theme.dim; }
+                        ListView {
+                            vertical-stretch: 1;
+                            for d in root.deps: Rectangle {
+                                height: 32px;
+                                HorizontalLayout {
+                                    spacing: 6px;
+                                    padding-right: 12px;
+                                    dl := Label { text: "n" + d.id + "  " + d.title; horizontal-stretch: 1; min-width: 50px; TouchArea { mouse-cursor: pointer; clicked => { root.act("reveal", d.id, ""); } } }
+                                    Btn { icon: @image-url("icons/link_off.svg"); icon-size: 18px; hint: @tr("Togli dipendenza {}", d.title); clicked => { root.act("dep-del", d.id, ""); } }
+                                }
+                            }
+                        }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            LineEdit { placeholder-text: @tr("ID o titolo, es. n7"); text <=> root.d-dep; accepted => { root.act("dep-add", 0, ""); } }
+                            Button { text: @tr("Aggiungi"); icon: @image-url("icons/add.svg"); colorize-icon: true; clicked => { root.act("dep-add", 0, ""); } }
+                        }
+                    }
+                    if root.panel-tab == 2: VerticalLayout {
+                        vertical-stretch: 1;
+                        spacing: 6px;
+                        Text { text: @tr("Collegamenti a file sul PC, non copie. Doppio clic per aprire."); color: Theme.dim; wrap: word-wrap; }
+                        ListView {
+                            vertical-stretch: 1;
+                            for f[i] in root.files: Rectangle {
+                                height: max(44px, Theme.fs * 3.3);
+                                border-radius: Theme.r;
+                                background: at.has-hover ? Theme.hover : transparent;
+                                accessible-role: button;
+                                accessible-label: @tr("Apri {}", f.name);
+                                accessible-action-default => { root.act("file-open", i, ""); }
+                                at := TouchArea { mouse-cursor: pointer; double-clicked => { root.act("file-open", i, ""); } }
+                                HorizontalLayout {
+                                    spacing: 6px;
+                                    padding-right: 12px;
+                                    padding-left: 6px;
+                                    VerticalLayout { alignment: center; Icon { size: 24px; source: @image-url("icons/description.svg"); tint: Theme.blue; } }
+                                    VerticalLayout {
+                                        alignment: center;
+                                        horizontal-stretch: 1;
+                                        Label { text: f.name; min-width: 50px; }
+                                        Label { text: f.dir; min-width: 50px; color: Theme.dim; font-size: Theme.fs - 2px; }
+                                    }
+                                    Btn { icon: @image-url("icons/folder_open.svg"); icon-size: 18px; hint: @tr("Mostra nella cartella"); clicked => { root.act("file-show", i, ""); } }
+                                    Btn { icon: @image-url("icons/close.svg"); icon-size: 16px; hint: @tr("Togli allegato"); clicked => { root.act("file-del", i, ""); } }
+                                }
+                            }
+                        }
+                        Button { text: @tr("Aggiungi file…"); icon: @image-url("icons/attach_file.svg"); colorize-icon: true; clicked => { root.act("file-add", 0, ""); } }
+                    }
+                }
+            }
+        }
+
+        // Grafici dell'Overview: solo se resta spazio per l'elenco.
+        if root.view == "tree" && root.tab-id == 0 && root.project-id != 0 && root.charts-below && root.chart-cards + root.chart-bars > 0 && root.height >= 700px: Rectangle {
+            height: 200px;
+            background: Theme.panel;
+            Rectangle { y: 0; height: 1px; background: Theme.line; }
+            Charts {
+                    width: 100%;
+                    height: 100%;
+                    percent: root.total == 0 ? 0 : floor(root.done * 100 / root.total);
+                    states: root.states;
+                    prios: root.prios;
+                    plans: root.plans;
+                    dues: root.dues;
+                    slots: root.chart-slots;
+                    titles: root.chart-titles;
+                    bars: root.chart-bars;
+                    fold(i) => { root.act("chart-fold", i, ""); }
+                    cards: root.chart-cards;
+                    open-plan(id) => { root.act("tab", id, ""); keys.focus(); }
+                    open-due(id) => { root.act("reveal", id, ""); keys.focus(); }
+                }
+        }
+
+        // Barra di stato
+        Rectangle {
+            height: 26px;
+            background: root.message-error ? Theme.red.with-alpha(0.14) : Theme.panel;
+            Rectangle { y: 0; height: 1px; background: Theme.line; }
+            Icon { x: 10px; size: 16px; source: root.message-error ? @image-url("icons/error.svg") : @image-url("icons/info.svg"); tint: root.message-error ? Theme.red : Theme.dim; }
+            Label { x: 32px; width: parent.width - 44px; height: 100%; text: root.message; color: root.message-error ? Theme.red : Theme.dim; font-size: Theme.fs - 1px; accessible-role: text; }
+        }
+    }
+
+    picker := PopupWindow {
+        x: root.width - self.width - 16px;
+        y: clamp(root.height / 2, 60px, max(60px, root.height - self.height - 40px));
+        width: 252px;
+        height: 300px;
+        close-policy: close-on-click-outside;
+        Rectangle {
+            background: Theme.bg;
+            border-width: 1px;
+            border-color: Theme.line;
+            border-radius: Theme.r * 1.3;
+            VerticalLayout {
+                padding: 10px;
+                spacing: 4px;
+                HorizontalLayout {
+                    Btn { icon: @image-url("icons/chevron_left.svg"); hint: @tr("Mese precedente"); clicked => { root.act("cal", -1, ""); } }
+                    Label { text: root.cal-title; font-weight: 600; horizontal-alignment: center; horizontal-stretch: 1; }
+                    Btn { icon: @image-url("icons/chevron_right.svg"); hint: @tr("Mese successivo"); clicked => { root.act("cal", 1, ""); } }
+                }
+                Rectangle {
+                    height: 202px;
+                    for d[i] in root.week-days: Label { x: i * 33px; y: 0; width: 33px; height: 22px; text: d; color: Theme.dim; font-size: Theme.fs - 1px; horizontal-alignment: center; }
+                    for d[i] in root.cal-days: Rectangle {
+                        x: mod(i, 7) * 33px + 1px;
+                        y: 24px + floor(i / 7) * 30px;
+                        width: 31px;
+                        height: 28px;
+                        border-radius: Theme.r;
+                        visible: d > 0;
+                        background: d == root.cal-day ? Theme.blue : ct.has-hover ? Theme.hover : transparent;
+                        accessible-role: button;
+                        accessible-label: d > 0 ? @tr("Giorno {}", d) : "";
+                        accessible-action-default => { ct.clicked(); }
+                        Label { width: 100%; height: 100%; horizontal-alignment: center; text: d; color: d == root.cal-day ? Theme.on-blue : Theme.text; }
+                        ct := TouchArea { clicked => { if (d > 0) { root.act("cal-pick", d, ""); picker.close(); } } }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 6px;
+                    Button { text: @tr("Oggi"); icon: @image-url("icons/today.svg"); colorize-icon: true; horizontal-stretch: 1; clicked => { root.act("cal-today", 0, ""); picker.close(); } }
+                    Button { text: @tr("Nessuna"); icon: @image-url("icons/event_busy.svg"); colorize-icon: true; horizontal-stretch: 1; clicked => { root.act("cal-none", 0, ""); picker.close(); } }
+                }
+            }
+        }
+    }
+
+    copier := TextInput { width: 0px; height: 0px; visible: false; }
+    if root.doc-open: Viewer {
+        name: root.doc-name;
+        path: root.doc-path;
+        note: root.doc-note;
+        rows: root.doc-rows;
+        numbers: root.doc-numbers;
+        locked: root.doc-locked;
+        dirty: root.doc-dirty;
+        text <=> root.doc-text;
+        editing <=> root.doc-editing;
+        covered: root.dialog != "";
+        message: root.message;
+        message-error: root.message-error;
+        act(w, i, t) => { root.act(w, i, t); }
+    }
+
+    // Finestre di dialogo
+    if root.dialog != "": Rectangle {
+        background: #0f172a66;
+        TouchArea { }
+        fs := FocusScope {
+            init => { self.focus(); }
+            key-pressed(e) => { if (e.text == Key.Escape) { if (root.asks) { return accept; } root.dialog = ""; return accept; } if (e.text == Key.Return && root.dialog == "confirm") { root.act("dialog-ok", 0, ""); return accept; } reject }
+            Rectangle {
+                width: root.asks ? 560px : 430px;
+                height: dl2.preferred-height;
+                background: Theme.bg;
+                border-radius: Theme.r * 1.6;
+                dl2 := VerticalLayout {
+                    padding: 20px;
+                    spacing: 12px;
+                    if root.dialog == "new" || root.dialog == "edit": HorizontalLayout { spacing: 8px; VerticalLayout { alignment: center; Icon { size: 24px; source: root.dialog == "new" ? @image-url("icons/create_new_folder.svg") : @image-url("icons/edit.svg"); tint: Theme.blue; } } Label { text: root.dialog == "new" ? @tr("Nuovo progetto") : @tr("Modifica progetto"); font-size: Theme.fs + 5px; font-weight: 700; horizontal-stretch: 1; } }
+                    if root.dialog == "new" || root.dialog == "edit": LineEdit { placeholder-text: @tr("Nome"); text <=> root.dlg-name; init => { self.focus(); } accepted => { root.act("dialog-ok", 0, ""); } }
+                    if root.dialog == "new" || root.dialog == "edit": LineEdit { placeholder-text: @tr("Descrizione (facoltativa)"); text <=> root.dlg-note; accepted => { root.act("dialog-ok", 0, ""); } }
+                    if root.dialog == "new" && root.templates.length > 1: HorizontalLayout { spacing: 10px; Label { text: @tr("Modello"); overflow: clip; } ComboBox { model: root.templates; current-index <=> root.dlg-template; } }
+                    if root.dialog == "confirm": HorizontalLayout { spacing: 8px; VerticalLayout { alignment: center; Icon { size: 24px; source: @image-url("icons/warning.svg"); tint: Theme.orange; } } Label { text: root.dlg-name; font-size: Theme.fs + 5px; font-weight: 700; horizontal-stretch: 1; } }
+                    if root.dialog == "confirm": Text { text: root.dlg-note; wrap: word-wrap; color: Theme.text; }
+                    if root.dialog == "delete": HorizontalLayout { spacing: 8px; VerticalLayout { alignment: center; Icon { size: 24px; source: @image-url("icons/delete.svg"); tint: Theme.red; } } Label { text: @tr("Eliminare il progetto?"); font-size: Theme.fs + 5px; font-weight: 700; horizontal-stretch: 1; } }
+                    if root.dialog == "delete": Text { text: @tr("«{}» sparisce dall'elenco con le sue {} attività. Puoi ripristinarlo con Annulla finché non chiudi il planner.", root.project-name, root.total); wrap: word-wrap; color: Theme.text; }
+                    if root.dialog == "about": HorizontalLayout { spacing: 8px; VerticalLayout { alignment: center; Icon { size: 24px; source: @image-url("icons/info.svg"); tint: Theme.blue; } } Label { text: "RustyPlanner 0.1.0"; font-size: Theme.fs + 5px; font-weight: 700; horizontal-stretch: 1; } }
+                    if root.dialog == "about": Text { text: @tr("RustyPlanner: planner locale per progetti software. I dati restano in un file sul tuo PC. Icone: Material Icons di Google (MUI), licenza Apache 2.0. Codice: github.com/IzaPandah/rustyplanner, licenza GPL-3.0."); wrap: word-wrap; color: Theme.text; }
+                    if root.dialog == "about": AboutSlint { height: 150px; }
+                    if root.asks: HorizontalLayout { spacing: 8px; VerticalLayout { alignment: center; Icon { size: 24px; source: @image-url("icons/warning.svg"); tint: Theme.orange; } } Label { text: root.dialog == "conflict" ? @tr("Questo testo è cambiato mentre scrivevi") : root.dialog == "lost" ? @tr("La voce non esiste più") : @tr("C'è del testo non salvato"); font-size: Theme.fs + 5px; font-weight: 700; horizontal-stretch: 1; } }
+                    if root.asks: Text { wrap: word-wrap; color: Theme.text; text: root.dialog == "conflict" ? @tr("Un'AI o un'altra finestra l'ha modificato. Quale versione tieni?") : root.dialog == "lost" ? @tr("È stata eliminata mentre ci scrivevi. Ecco il tuo testo: copialo se ti serve.") : (root.dlg-other == "" ? @tr("Non riesco a salvarlo.") : @tr("Non riesco a salvarlo: {}", root.dlg-other)); }
+                    if root.asks: Label { text: @tr("Il tuo testo"); color: Theme.dim; }
+                    if root.asks: mine := TextEdit { height: 120px; read-only: true; text: root.dlg-mine; }
+                    if root.dialog == "conflict": Label { text: @tr("Il testo salvato adesso"); color: Theme.dim; }
+                    if root.dialog == "conflict": TextEdit { height: 120px; read-only: true; text: root.dlg-other; }
+                    if root.dialog == "conflict": HorizontalLayout {
+                        alignment: end;
+                        spacing: 8px;
+                        Button { text: @tr("Tieni l'altro"); icon: @image-url("icons/history.svg"); colorize-icon: true; clicked => { root.act("dialog-other", 0, ""); } }
+                        Button { text: @tr("Tieni il mio"); icon: @image-url("icons/check.svg"); colorize-icon: true; primary: true; clicked => { root.act("dialog-mine", 0, ""); } }
+                    }
+                    if root.dialog == "lost": HorizontalLayout {
+                        alignment: end;
+                        Button { text: @tr("Chiudi"); icon: @image-url("icons/close.svg"); colorize-icon: true; primary: true; clicked => { root.act("dialog-close", 0, ""); } }
+                    }
+                    if root.dialog == "close": HorizontalLayout {
+                        alignment: end;
+                        spacing: 8px;
+                        Button { text: @tr("Chiudi e perdi il testo"); icon: @image-url("icons/delete.svg"); colorize-icon: true; clicked => { root.act("dialog-quit", 0, ""); } }
+                        Button { text: @tr("Torna al planner"); icon: @image-url("icons/undo.svg"); colorize-icon: true; clicked => { root.act("dialog-close", 0, ""); } }
+                        Button { text: @tr("Riprova"); icon: @image-url("icons/save.svg"); colorize-icon: true; primary: true; clicked => { root.act("dialog-retry", 0, ""); } }
+                    }
+                    if !root.asks: HorizontalLayout {
+                        alignment: end;
+                        spacing: 8px;
+                        Button { text: root.dialog == "about" ? @tr("Chiudi") : @tr("dialogo" => "Annulla"); icon: @image-url("icons/close.svg"); colorize-icon: true; clicked => { root.dialog = ""; } }
+                        if root.dialog != "about": Button { text: root.dialog == "new" ? @tr("Crea") : root.dialog == "edit" ? @tr("Salva") : root.dialog == "confirm" ? @tr("Conferma") : @tr("Elimina"); icon: root.dialog == "delete" ? @image-url("icons/delete.svg") : @image-url("icons/check.svg"); colorize-icon: true; primary: true; clicked => { root.act("dialog-ok", 0, ""); } }
+                    }
+                }
+            }
+        }
+    }
+}

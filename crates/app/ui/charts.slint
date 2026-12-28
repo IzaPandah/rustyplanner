@@ -1,0 +1,190 @@
+// I quattro riquadri: in riga sotto l'Overview, due per due nella Dashboard.
+import { ListView } from "std-widgets.slint";
+import { Bar, Btn, Icon, Label, Theme } from "parts.slint";
+
+/// Fetta di un anello. `from` e `to` vanno da 0 a 1.
+export struct Slice { name: string, count: int, from: float, to: float }
+export struct Plan { id: int, title: string, pct: float, status: int }
+export struct Due { id: int, title: string, date: string, overdue: bool, soon: bool, status: int }
+
+component Arc inherits Path {
+    in property <float> from;
+    in property <float> to;
+    // Un giro completo ha inizio e fine uguali e non si disegna: si ferma un soffio prima.
+    property <angle> a: root.from * 360deg - 90deg;
+    property <angle> b: min(root.to, root.from + 0.9999) * 360deg - 90deg;
+    width: 100%;
+    height: 100%;
+    viewbox-width: 100;
+    viewbox-height: 100;
+    stroke-width: root.width * 0.13;
+    MoveTo { x: 50 + 43 * cos(root.a); y: 50 + 43 * sin(root.a); }
+    ArcTo { x: 50 + 43 * cos(root.b); y: 50 + 43 * sin(root.b); radius-x: 43; radius-y: 43; sweep: true; large-arc: root.to - root.from > 0.5; }
+}
+
+/// Un riquadro: se si vede, se è ridotto a barra, e quanti aperti e quante barre ha prima di sé.
+export struct Slot { title: string, shown: bool, folded: bool, cards: int, bars: int }
+
+component Card inherits Rectangle {
+    callback fold <=> less.clicked;
+    in property <string> title;
+    in property <image> icon;
+    border-width: 1px;
+    border-color: Theme.line;
+    border-radius: Theme.r * 1.3;
+    background: Theme.bg;
+    Icon { x: 12px; y: 11px; size: 18px; tint: Theme.dim; source: root.icon; }
+    Label { x: 36px; y: 8px; width: parent.width - 76px; height: 24px; text: root.title; font-weight: 600; }
+    less := Btn { x: parent.width - self.width - 5px; y: 4px; width: 32px; icon: @image-url("icons/remove.svg"); icon-size: 18px; tint: Theme.dim; hint: @tr("Compatta il riquadro {}", root.title); }
+}
+
+component RingCard inherits Card {
+    in property <[Slice]> slices;
+    in property <[color]> colors;
+    in property <string> middle;
+    property <length> d: min(root.height - 52px, root.width * 0.42, 240px);
+    Rectangle {
+        x: 14px;
+        y: 38px + (root.height - 50px - self.height) / 2;
+        width: root.d;
+        height: root.d;
+        Arc { from: 0; to: 1; stroke: Theme.track; }
+        for s[i] in root.slices: Arc { visible: s.count > 0; from: s.from; to: s.to; stroke: root.colors[i]; }
+        Label { width: 100%; height: 100%; horizontal-alignment: center; text: root.middle; font-size: max(14px, root.d * 0.2); font-weight: 700; }
+    }
+    VerticalLayout {
+        x: root.d + 30px;
+        y: 38px;
+        width: root.width - self.x - 14px;
+        height: root.height - 50px;
+        alignment: center;
+        for s[i] in root.slices: HorizontalLayout {
+            height: 25px;
+            spacing: 8px;
+            VerticalLayout { alignment: center; Rectangle { width: 10px; height: 10px; border-radius: 5px; background: root.colors[i]; } }
+            Label { text: s.name; horizontal-stretch: 1; min-width: 20px; }
+            Label { text: s.count; overflow: clip; }
+        }
+    }
+}
+
+export component Charts inherits Rectangle {
+    in property <bool> grid;
+    in property <int> percent;
+    in property <[Slice]> states;
+    in property <[Slice]> prios;
+    in property <[Plan]> plans;
+    in property <[Due]> dues;
+    callback open-plan(int);
+    callback open-due(int);
+    property <length> gap: 10px;
+    property <length> bar: 34px * max(1, Theme.k);
+    in property <[Slot]> slots;
+    /// Titoli già ruotati: il disegno software di Slint non ruota il testo.
+    in property <[image]> titles;
+    /// Quanti riquadri sono aperti e quanti ridotti a barra.
+    in property <int> cards: 4;
+    in property <int> bars;
+    callback fold(int);
+    property <int> cols: root.grid ? min(2, max(1, root.cards)) : max(1, root.cards);
+    property <int> lines: root.grid && root.cards > 2 ? 2 : 1;
+    property <length> left: root.gap + root.bars * (root.bar + root.gap);
+    property <length> cw: (root.width - root.left - root.cols * root.gap) / root.cols;
+    property <length> ch: (root.height - (root.lines + 1) * root.gap) / root.lines;
+    // In riga le barre restano al loro posto; nella Dashboard stanno tutte a sinistra.
+    pure function cx(s: Slot) -> length {
+        s.folded || !root.grid ? root.gap + s.bars * (root.bar + root.gap) + (root.grid ? 0px : s.cards * (root.cw + root.gap))
+            : root.left + mod(s.cards, root.cols) * (root.cw + root.gap)
+    }
+    pure function cy(s: Slot) -> length { s.folded || !root.grid ? root.gap : root.gap + floor(s.cards / root.cols) * (root.ch + root.gap) }
+
+    for s[i] in root.slots: Rectangle {
+        visible: s.shown && s.folded;
+        x: root.cx(s);
+        y: root.gap;
+        width: root.bar;
+        height: root.height - 2 * root.gap;
+        border-width: 1px;
+        border-color: Theme.line;
+        border-radius: Theme.r * 1.3;
+        background: bt.has-hover ? Theme.hover : Theme.bg;
+        accessible-role: button;
+        accessible-label: @tr("Espandi il riquadro {}", s.title);
+        accessible-action-default => { bt.clicked(); }
+        Icon { y: 8px; size: 18px; source: @image-url("icons/add.svg"); tint: Theme.dim; }
+        Image {
+            y: 32px;
+            width: 24px * Theme.k;
+            height: min(parent.height - 40px, 170px * Theme.k);
+            image-fit: contain;
+            vertical-alignment: top;
+            source: root.titles[i];
+            colorize: Theme.text;
+        }
+        bt := TouchArea { mouse-cursor: pointer; clicked => { root.fold(i); } }
+    }
+
+    RingCard {
+        visible: root.slots[0].shown && !root.slots[0].folded; x: root.cx(root.slots[0]); y: root.cy(root.slots[0]); width: root.cw; height: root.ch; fold => { root.fold(0); }
+        title: @tr("Avanzamento progetto"); icon: @image-url("icons/donut_large.svg");
+        middle: root.percent + "%";
+        slices: root.states;
+        colors: [Theme.status-color[3], Theme.status-color[1], Theme.status-color[2], Theme.status-color[4]];
+    }
+    Card {
+        visible: root.slots[1].shown && !root.slots[1].folded; x: root.cx(root.slots[1]); y: root.cy(root.slots[1]); width: root.cw; height: root.ch; fold => { root.fold(1); }
+        title: @tr("Riepilogo piani"); icon: @image-url("icons/bar_chart.svg");
+        if root.plans.length == 0: Label { text: @tr("Nessuna attività."); color: Theme.dim; }
+        ListView {
+            x: 8px; y: 38px; width: parent.width - 16px; height: parent.height - 46px;
+            for p in root.plans: Rectangle {
+                height: 30px;
+                border-radius: Theme.r;
+                background: pt.has-hover ? Theme.hover : transparent;
+                accessible-role: button;
+                accessible-label: @tr("Apri il piano {}", p.title);
+                accessible-action-default => { pt.clicked(); }
+                pt := TouchArea { mouse-cursor: pointer; clicked => { root.open-plan(p.id); } }
+                HorizontalLayout {
+                    padding-left: 6px;
+                    padding-right: 14px;
+                    spacing: 8px;
+                    Label { text: p.title; width: 36%; }
+                    VerticalLayout { alignment: center; horizontal-stretch: 1; Bar { value: p.pct; tint: Theme.status-color[p.status]; } }
+                    Label { text: floor(p.pct * 100) + "%"; width: 42px * Theme.k; horizontal-alignment: right; }
+                }
+            }
+        }
+    }
+    RingCard {
+        visible: root.slots[2].shown && !root.slots[2].folded; x: root.cx(root.slots[2]); y: root.cy(root.slots[2]); width: root.cw; height: root.ch; fold => { root.fold(2); }
+        title: @tr("Attività per priorità"); icon: @image-url("icons/flag.svg");
+        slices: root.prios;
+        colors: [Theme.red, Theme.orange, Theme.status-color[1], Theme.green, Theme.status-color[4]];
+    }
+    Card {
+        visible: root.slots[3].shown && !root.slots[3].folded; x: root.cx(root.slots[3]); y: root.cy(root.slots[3]); width: root.cw; height: root.ch; fold => { root.fold(3); }
+        title: @tr("Scadenze"); icon: @image-url("icons/event.svg");
+        if root.dues.length == 0: Label { text: @tr("Nessuna scadenza aperta."); color: Theme.dim; }
+        ListView {
+            x: 8px; y: 38px; width: parent.width - 16px; height: parent.height - 46px;
+            for d in root.dues: Rectangle {
+                height: 28px;
+                border-radius: Theme.r;
+                background: dt.has-hover ? Theme.hover : transparent;
+                accessible-role: button;
+                accessible-label: @tr("Vai a {}", d.title);
+                accessible-action-default => { dt.clicked(); }
+                dt := TouchArea { mouse-cursor: pointer; clicked => { root.open-due(d.id); } }
+                HorizontalLayout {
+                    padding-left: 6px;
+                    padding-right: 14px;
+                    spacing: 8px;
+                    VerticalLayout { alignment: center; Icon { size: 16px; source: Theme.status-icon[d.status]; tint: Theme.status-color[d.status]; } }
+                    Label { text: d.date; width: 74px * Theme.k; color: d.overdue ? Theme.red : d.soon ? Theme.warn-text : Theme.dim; overflow: clip; }
+                    Label { text: d.title; horizontal-stretch: 1; min-width: 20px; }
+                }
+            }
+        }
+    }
+}
