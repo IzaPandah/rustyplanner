@@ -292,7 +292,9 @@ impl App {
             _ => {
                 l.head("RustyPlanner".into());
                 l.info(tr!("Versione"), env!("CARGO_PKG_VERSION").into());
-                l.info(tr!("Dati"), tr!("Restano in un file sul tuo PC. L'app non apre connessioni di rete."));
+                l.switch(p, "updates", tr!("Cerca aggiornamenti"), tr!("Una volta al giorno chiede a GitHub se c'è una versione nuova. Non invia nulla dei tuoi progetti."));
+                l.buttons("update_do", tr!("Aggiornamenti"), no(), vec![tr!("Controlla adesso")]);
+                l.info(tr!("Dati"), tr!("Restano in un file sul tuo PC. L'app si collega a internet solo per gli aggiornamenti."));
                 l.buttons("about", tr!("Licenze"), no(), vec![tr!("Mostra")]);
                 l.head(tr!("Impostazioni"));
                 l.buttons("prefs_do", tr!("Copia delle impostazioni"), tr!("Con temi, modelli e scorciatoie. I permessi delle AI non sono compresi."), vec![tr!("Esporta…"), tr!("Importa…")]);
@@ -384,7 +386,6 @@ impl App {
             "lang" => {
                 let code = LANGS[n.min(1)];
                 self.prefs.set("lang", code);
-                self.db.set_setting("lang", code)?;
                 self.apply_lang();
             }
             "theme" => {
@@ -397,6 +398,11 @@ impl App {
                 self.prefs.set("theme", t);
             }
             "accent_pick" => self.prefs.set("accent", theme::hex(ACCENTS[n.min(7)])),
+            "updates" => self.update_choice(v == "on")?,
+            "update_do" => {
+                self.update_check(true);
+                return Ok(());
+            }
             "accent_reset" => self.prefs.set("accent", ""),
             "color" => return self.set_color(key, tail, v),
             "theme_name" => {
@@ -643,9 +649,6 @@ impl App {
                     for (k, v) in [("ai_access", "full"), ("ai_adds", "50"), ("ai_hidden", "")] {
                         self.db.set_setting(k, v)?;
                     }
-                }
-                if cat.is_none_or(|c| c == 0) && self.prefs.text("lang") != "it" {
-                    self.db.set_setting("lang", "it")?;
                 }
                 self.prefs.reset(cat);
                 self.opts_of.1 = usize::MAX;

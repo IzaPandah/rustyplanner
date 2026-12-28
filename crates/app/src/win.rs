@@ -2,10 +2,10 @@
 #[cfg(windows)]
 mod imp {
     use std::ptr::null_mut;
-    use windows_sys::Win32::Foundation::{ERROR_ALREADY_EXISTS, GetLastError, LPARAM, WAIT_OBJECT_0};
+    use windows_sys::Win32::Foundation::{CloseHandle, ERROR_ACCESS_DENIED, ERROR_ALREADY_EXISTS, GetLastError, LPARAM, WAIT_OBJECT_0};
     use windows_sys::Win32::Graphics::Gdi::*;
     use windows_sys::Win32::System::Registry::*;
-    use windows_sys::Win32::System::Threading::{CreateEventW, INFINITE, SetEvent, WaitForSingleObject};
+    use windows_sys::Win32::System::Threading::{CreateEventW, INFINITE, OpenMutexW, SYNCHRONIZATION_SYNCHRONIZE, SetEvent, WaitForSingleObject};
     use windows_sys::Win32::UI::Shell::*;
     use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
@@ -42,6 +42,26 @@ mod imp {
         // SICUREZZA: testi terminati da zero e vivi per tutta la chiamata.
         let r = unsafe { ShellExecuteW(null_mut(), std::ptr::null(), wide(what).as_ptr(), std::ptr::null(), std::ptr::null(), SW_SHOWNORMAL) } as isize;
         if r > 32 { Ok(()) } else { Err(std::io::Error::last_os_error().to_string()) }
+    }
+
+    /// Vero se un programma, anche da amministratore, tiene un mutex con questo nome.
+    pub fn mutex(name: &str) -> bool {
+        // SICUREZZA: il nome è terminato da zero; se si apre, si richiude subito.
+        unsafe {
+            let h = OpenMutexW(SYNCHRONIZATION_SYNCHRONIZE, 0, wide(name).as_ptr());
+            if h.is_null() {
+                return GetLastError() == ERROR_ACCESS_DENIED;
+            }
+            CloseHandle(h);
+            true
+        }
+    }
+
+    /// Installato solo per questo utente, senza amministratore.
+    pub fn user_uninstall(id: &str) -> bool {
+        let key = format!(r"Software\Microsoft\Windows\CurrentVersion\Uninstall\{id}");
+        // SICUREZZA: si chiede solo se il valore esiste, senza leggerlo.
+        unsafe { RegGetValueW(HKEY_CURRENT_USER, wide(&key).as_ptr(), wide("InstallLocation").as_ptr(), RRF_RT_REG_SZ, null_mut(), null_mut(), null_mut()) == 0 }
     }
 
     const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -160,6 +180,12 @@ mod imp {
     }
     pub fn open(_: &str) -> Result<(), String> {
         Err("solo su Windows".into())
+    }
+    pub fn mutex(_: &str) -> bool {
+        false
+    }
+    pub fn user_uninstall(_: &str) -> bool {
+        false
     }
     pub fn on_screen(_: i32, _: i32) -> bool {
         true

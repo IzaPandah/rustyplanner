@@ -2660,6 +2660,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "68354c5c6bd36d73ff3feceb05efa59b6acb7626617f4962be322a825e61f79a"
 
 [[package]]
+name = "minisign-verify"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "beec7eed7f5c4e28fcd0d431e33deda1cc005573e05cf652d00039e7a8877075"
+
+[[package]]
 name = "miniz_oxide"
 version = "0.8.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3481,10 +3487,11 @@ checksum = "b4596b6d070b27117e987119b4dac604f3c58cfb0b191112e24771b2faeac1a6"
 
 [[package]]
 name = "planner"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "i-slint-backend-testing",
  "i-slint-core",
+ "minisign-verify",
  "notify",
  "planner-core",
  "png",
@@ -3500,7 +3507,7 @@ dependencies = [
 
 [[package]]
 name = "planner-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "rusqlite",
  "serde_json",
@@ -3508,7 +3515,7 @@ dependencies = [
 
 [[package]]
 name = "planner-mcp"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "planner-core",
  "rmcp",
@@ -4014,7 +4021,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.12.1",
- "windows-sys 0.61.2",
+ "windows-sys 0.101.0",
 ]
 
 [[package]]

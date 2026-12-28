@@ -134,7 +134,7 @@ impl Db {
         if with("-wal").exists() {
             return err(tr!("quel file è un workspace in uso: scegli un altro nome"));
         }
-        let tmp = with(".parziale");
+        let tmp = with(".partial");
         let failed = |e: std::io::Error| Error::Msg(format!("backup: {e}"));
         if tmp.exists() {
             std::fs::remove_file(&tmp).map_err(failed)?;
@@ -154,8 +154,9 @@ fn user_version(c: &Connection) -> Result<i64> {
 
 /// Percorso usato da app e MCP quando non viene passato `--db`.
 pub fn default_db_path() -> PathBuf {
-    // Versione installata: l'installer crea `dati` accanto ai programmi e tutto resta lì dentro.
-    if let Some(d) = std::env::current_exe().ok().and_then(|e| Some(e.parent()?.join("dati"))).filter(|d| d.is_dir()) {
+    // Versione installata: l'installer crea `data` accanto ai programmi e tutto resta lì dentro. `dati` è della 0.1.0.
+    let exe = std::env::current_exe().unwrap_or_default();
+    if let Some(d) = ["dati", "data"].map(|d| exe.with_file_name(d)).into_iter().find(|d| d.is_dir()) {
         return d.join("planner.db");
     }
     let home = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME")).unwrap_or_default();

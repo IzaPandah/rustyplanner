@@ -19,6 +19,7 @@ notify = "9"
 # La stessa che Slint usa già dentro di sé.
 pulldown-cmark = { version = "0.13", default-features = false }
 rfd = { version = "0.18", default-features = false }
+minisign-verify = "0.3.2"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Security", "Win32_System_Registry", "Win32_System_Threading", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }

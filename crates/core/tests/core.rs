@@ -259,7 +259,7 @@ fn files_backup_export_two_writers() {
     a.backup(&bk).unwrap();
     // Un vecchio backup si sostituisce; il file aperto e un workspace in uso no.
     a.backup(&bk).unwrap();
-    assert!(!bk.with_extension("db.parziale").exists());
+    assert!(!bk.with_extension("db.partial").exists());
     assert!(a.backup(a.path()).unwrap_err().to_string().contains("aperto"));
     let used = bk.with_file_name("usato.db");
     let other = Db::open(&used).unwrap();

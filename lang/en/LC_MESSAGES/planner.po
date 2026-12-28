@@ -1763,8 +1763,8 @@ msgstr "Version"
 msgid "Dati"
 msgstr "Data"
 
-msgid "Restano in un file sul tuo PC. L'app non apre connessioni di rete."
-msgstr "It stays in a file on your PC. The app opens no network connections."
+msgid "Restano in un file sul tuo PC. L'app si collega a internet solo per gli aggiornamenti."
+msgstr "It stays in a file on your PC. The app goes online only for updates."
 
 msgid "Licenze"
 msgstr "Licenses"
@@ -1921,3 +1921,77 @@ msgstr "Everything saved"
 
 msgid "Ruota dei colori"
 msgstr "Color wheel"
+
+# aggiornamenti
+
+msgid "risposta di GitHub non riconosciuta"
+msgstr "unrecognized reply from GitHub"
+
+msgid "la versione {} è pubblicata senza installer firmato"
+msgstr "version {} was published without a signed installer"
+
+msgid "firma non valida: l'installer scaricato non è quello originale e non verrà usato"
+msgstr "invalid signature: the downloaded installer is not the original and will not be used"
+
+msgid "Cerco aggiornamenti…"
+msgstr "Checking for updates…"
+
+msgid "Hai già l'ultima versione"
+msgstr "You already have the latest version"
+
+msgid "aggiornamenti: {}"
+msgstr "updates: {}"
+
+msgid "aggiornamento non riuscito: {}"
+msgstr "update failed: {}"
+
+msgid "aggiornamento non avviato: {}"
+msgstr "update not started: {}"
+
+msgid "Cerca aggiornamenti"
+msgstr "Check for updates"
+
+msgid "Una volta al giorno chiede a GitHub se c'è una versione nuova. Non invia nulla dei tuoi progetti."
+msgstr "Asks GitHub once a day whether there is a new version. Sends nothing about your projects."
+
+msgid "Aggiornamenti"
+msgstr "Updates"
+
+msgid "Controlla adesso"
+msgstr "Check now"
+
+msgid "Vuoi essere avvisato quando esce una versione nuova? Una volta al giorno il planner chiede a GitHub, senza inviare nulla dei tuoi progetti."
+msgstr "Want to know when a new version is out? The planner asks GitHub once a day and sends nothing about your projects."
+
+msgid "È uscita la versione {}."
+msgstr "Version {} is out."
+
+msgid "Scarico la versione {}…"
+msgstr "Downloading version {}…"
+
+msgid "La versione {} è pronta. Il planner fa un backup, si chiude, si aggiorna e si riapre."
+msgstr "Version {} is ready. The planner makes a backup, closes, updates and reopens."
+
+msgid "Sì, avvisami"
+msgstr "Yes, tell me"
+
+msgid "No, grazie"
+msgstr "No, thanks"
+
+msgid "Novità"
+msgstr "What's new"
+
+msgid "Scarica"
+msgstr "Download"
+
+msgid "Apri la pagina"
+msgstr "Open the page"
+
+msgid "Aggiorna adesso"
+msgstr "Update now"
+
+msgid "Più tardi"
+msgstr "Later"
+
+msgid "installazione annullata"
+msgstr "installation cancelled"

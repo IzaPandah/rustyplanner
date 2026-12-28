@@ -18,7 +18,7 @@ const DEFAULTS: &[(&str, usize, D)] = &[
     ("remember_window", 0, B(true)),
     ("tray", 0, B(true)),
     ("confirm_delete", 0, B(false)),
-    ("lang", 0, S("it")),
+    ("lang", 0, S("en")),
     ("theme", 1, S("light")),
     ("accent", 1, S("")),
     ("radius", 1, N(1, 0, 2, 1)),
@@ -70,6 +70,8 @@ const DEFAULTS: &[(&str, usize, D)] = &[
     ("contrast", 10, B(false)),
     ("strong_focus", 10, B(false)),
     ("colorblind", 10, B(false)),
+    ("updates", 11, B(false)),
+    ("updates_asked", 11, B(false)),
 ];
 
 fn default(key: &str) -> &'static D {
@@ -91,10 +93,16 @@ impl Prefs {
         let Some(file) = &p.path else { return p };
         let Ok(text) = std::fs::read(file) else { return p };
         match serde_json::from_slice(&text) {
-            Ok(Value::Object(v)) => p.v = v,
+            Ok(Value::Object(v)) => {
+                p.v = v;
+                // Nella 0.1.0 la lingua iniziale era l'italiano e non veniva scritta: chi la usava la ritrova.
+                if file.file_name().is_some_and(|n| n == "impostazioni.json") && !p.v.contains_key("lang") {
+                    p.v.insert("lang".into(), "it".into());
+                }
+            }
             _ => {
                 // Non si butta: può contenere temi e modelli scritti a mano.
-                let _ = std::fs::rename(file, file.with_extension("rovinato.json"));
+                let _ = std::fs::rename(file, file.with_extension("damaged.json"));
                 p.warning = tr!("Il file delle impostazioni era illeggibile: l'ho messo da parte e uso quelle iniziali.");
             }
         }
@@ -103,7 +111,7 @@ impl Prefs {
 
     pub fn save(&self) -> Result<()> {
         let Some(file) = &self.path else { return Ok(()) };
-        let tmp = file.with_extension("parziale");
+        let tmp = file.with_extension("partial");
         let text = serde_json::to_string_pretty(&self.v).expect("json");
         std::fs::write(&tmp, text).and_then(|_| std::fs::rename(&tmp, file)).map_err(|e| Error::Msg(tr!("impostazioni non salvate: {}", e)))
     }
@@ -197,16 +205,17 @@ impl Prefs {
     pub fn export(&self) -> String {
         let mut v = self.v.clone();
         // Cose di questo PC, inutili altrove.
-        for k in ["window", "places", "backup_dir"] {
+        for k in ["window", "places", "backup_dir", "update_day"] {
             v.remove(k);
         }
-        serde_json::to_string_pretty(&json!({"planner": "impostazioni", "valori": v})).expect("json")
+        serde_json::to_string_pretty(&json!({"planner": "settings", "values": v})).expect("json")
     }
 
     /// Entrano solo voci conosciute e del tipo giusto.
     pub fn import(&mut self, text: &str) -> Result<usize> {
         let v: Value = serde_json::from_str(text).unwrap_or_default();
-        let (Some("impostazioni"), Some(new)) = (v["planner"].as_str(), v["valori"].as_object()) else {
+        // `impostazioni` e `valori` sono i nomi della 0.1.0.
+        let (Some("settings" | "impostazioni"), Some(new)) = (v["planner"].as_str(), v["values"].as_object().or(v["valori"].as_object())) else {
             return Err(Error::Msg(tr!("il file non contiene impostazioni del planner")));
         };
         let mut n = 0;
@@ -242,8 +251,18 @@ fn bad_values_do_no_harm() {
     p.place("cols", "due", 9);
     p.place("cols", "prio", 0);
     assert_eq!(p.order("cols"), ["prio", "state", "who", "due"]);
+    // Le impostazioni della 0.1.0 senza lingua restano in italiano, quelle nuove nascono in inglese.
+    let dir = std::env::temp_dir().join(format!("planner-prefs-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    for (name, lang) in [("impostazioni.json", "it"), ("settings.json", "en")] {
+        std::fs::write(dir.join(name), "{}").unwrap();
+        assert_eq!(Prefs::load(Some(dir.join(name))).text("lang"), lang);
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
     let mut q = Prefs::default();
     assert!(q.import("{}").is_err());
+    // `zoom` e `zebra` qui sopra sono del tipo sbagliato: entrano solo gli altri due.
+    assert_eq!(q.import(&p.export()).unwrap(), 2);
     assert_eq!(q.import(r#"{"planner":"impostazioni","valori":{"size":16,"zebra":"x","boh":1,"backup_dir":"C:/"}}"#).unwrap(), 1);
     assert_eq!((q.num("size"), q.text("backup_dir").as_str()), (16, ""));
     q.step("size", true);

@@ -149,7 +149,10 @@ fn open(name: &str, size: (u32, u32), scale: f32, fill: impl FnOnce(&mut Db)) ->
     let w = MinimalSoftwareWindow::new(RepaintBufferType::ReusedBuffer);
     let (tx, jobs) = channel();
     slint::platform::set_platform(Box::new(Fake(w.clone(), tx))).unwrap();
-    let ui = planner_app::create(db, Prefs::default()).unwrap();
+    // Le prove cercano i pulsanti per nome: in italiano, dove non serve altro.
+    let mut prefs = Prefs::default();
+    prefs.set("lang", "it");
+    let ui = planner_app::create(db, prefs).unwrap();
     ui.show().unwrap();
     w.window().dispatch_event(E::ScaleFactorChanged { scale_factor: scale });
     w.set_size(slint::PhysicalSize::new(size.0, size.1));
@@ -717,6 +720,21 @@ fn settings_work() {
 
     // Aspetto: clic veri su un colore, poi temi.
     t.click("Aspetto e temi");
+    // Barra degli aggiornamenti: ogni stato ha i suoi pulsanti. In memoria non parte nessun collegamento.
+    t.ui.set_update_version("9.9.9".into());
+    t.ui.set_update_auto(true);
+    for (n, button) in [(1, "Sì, avvisami"), (2, "Scarica"), (4, "Aggiorna adesso")] {
+        t.ui.set_update_bar(n);
+        t.shot(&format!("70-aggiornamento-{n}"));
+        t.at(button);
+    }
+    t.click("Più tardi");
+    assert_eq!(t.ui.get_update_bar(), 0);
+    t.ui.set_update_bar(1);
+    t.pump(20);
+    t.click("No, grazie");
+    assert_eq!(t.ui.get_update_bar(), 0);
+
     let blue = t.ui.global::<Theme>().get_blue();
     t.click("Colore 7");
     assert_ne!(t.ui.global::<Theme>().get_blue(), blue);
@@ -916,7 +934,9 @@ fn settings_work() {
     assert_eq!(other.projects().unwrap().len(), 3);
 
     // Uscita: prima si salva, poi si chiede.
-    t.click("Torna al progetto");
+    // Il ripristino riporta anche la lingua iniziale, per la finestra e per le AI.
+    assert_eq!(other.setting("lang").unwrap().unwrap(), "en");
+    t.click("Back to project");
     t.pick("Cucina");
     t.ui.set_d_note("da salvare".into());
     t.ui.invoke_act("draft".into(), 0, "note".into());

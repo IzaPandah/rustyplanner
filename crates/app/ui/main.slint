@@ -238,6 +238,11 @@ export component Main inherits Window {
     in-out property <string> d-tags;
     in-out property <string> d-dep;
     in-out property <int> panel-tab;
+    /// 0 niente, 1 chiede il permesso, 2 versione nuova, 3 scarica, 4 pronta. Con `update-auto` si installa da qui.
+    in property <int> update-bar;
+    in property <string> version;
+    in property <string> update-version;
+    in property <bool> update-auto;
     in property <string> cal-title;
     in property <[int]> cal-days;
     in property <int> cal-day;
@@ -389,6 +394,33 @@ export component Main inherits Window {
                 CheckBox { text: @tr("Scadute"); checked <=> root.f-overdue; toggled => { root.act("filter", 0, ""); } }
                 Btn { icon: @image-url("icons/filter_alt_off.svg"); label: @tr("Azzera"); clicked => { root.act("clear-filters", 0, ""); } }
                 Rectangle { horizontal-stretch: 1; }
+            }
+            Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
+        }
+
+        if root.update-bar > 0: Rectangle {
+            height: 42px;
+            background: Theme.sel;
+            HorizontalLayout {
+                padding: 5px;
+                padding-left: 14px;
+                padding-right: 10px;
+                spacing: 8px;
+                VerticalLayout { alignment: center; Icon { source: @image-url("icons/download.svg"); tint: Theme.blue; size: 20px; } }
+                Label {
+                    horizontal-stretch: 1;
+                    min-width: 60px;
+                    text: root.update-bar == 1 ? @tr("Vuoi essere avvisato quando esce una versione nuova? Una volta al giorno il planner chiede a GitHub, senza inviare nulla dei tuoi progetti.")
+                        : root.update-bar == 2 ? @tr("È uscita la versione {}.", root.update-version)
+                        : root.update-bar == 3 ? @tr("Scarico la versione {}…", root.update-version)
+                        : @tr("La versione {} è pronta. Il planner fa un backup, si chiude, si aggiorna e si riapre.", root.update-version);
+                }
+                if root.update-bar == 1: Btn { icon: @image-url("icons/check.svg"); label: @tr("Sì, avvisami"); clicked => { root.act("update-yes", 0, ""); } }
+                if root.update-bar == 1: Btn { icon: @image-url("icons/close.svg"); label: @tr("No, grazie"); clicked => { root.act("update-no", 0, ""); } }
+                if root.update-bar == 2: Btn { icon: @image-url("icons/article.svg"); label: @tr("Novità"); clicked => { root.act("update-news", 0, ""); } }
+                if root.update-bar == 2: Btn { icon: @image-url("icons/download.svg"); label: root.update-auto ? @tr("Scarica") : @tr("Apri la pagina"); clicked => { root.act("update-get", 0, ""); } }
+                if root.update-bar == 4: Btn { icon: @image-url("icons/check.svg"); label: @tr("Aggiorna adesso"); clicked => { root.act("update-install", 0, ""); } }
+                if root.update-bar == 2 || root.update-bar == 4: Btn { icon: @image-url("icons/close.svg"); label: @tr("Più tardi"); clicked => { root.act("update-later", 0, ""); } }
             }
             Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
         }
@@ -1049,7 +1081,7 @@ export component Main inherits Window {
                     if root.dialog == "confirm": Text { text: root.dlg-note; wrap: word-wrap; color: Theme.text; }
                     if root.dialog == "delete": HorizontalLayout { spacing: 8px; VerticalLayout { alignment: center; Icon { size: 24px; source: @image-url("icons/delete.svg"); tint: Theme.red; } } Label { text: @tr("Eliminare il progetto?"); font-size: Theme.fs + 5px; font-weight: 700; horizontal-stretch: 1; } }
                     if root.dialog == "delete": Text { text: @tr("«{}» sparisce dall'elenco con le sue {} attività. Puoi ripristinarlo con Annulla finché non chiudi il planner.", root.project-name, root.total); wrap: word-wrap; color: Theme.text; }
-                    if root.dialog == "about": HorizontalLayout { spacing: 8px; VerticalLayout { alignment: center; Icon { size: 24px; source: @image-url("icons/info.svg"); tint: Theme.blue; } } Label { text: "RustyPlanner 0.1.0"; font-size: Theme.fs + 5px; font-weight: 700; horizontal-stretch: 1; } }
+                    if root.dialog == "about": HorizontalLayout { spacing: 8px; VerticalLayout { alignment: center; Icon { size: 24px; source: @image-url("icons/info.svg"); tint: Theme.blue; } } Label { text: "RustyPlanner " + root.version; font-size: Theme.fs + 5px; font-weight: 700; horizontal-stretch: 1; } }
                     if root.dialog == "about": Text { text: @tr("RustyPlanner: planner locale per progetti software. I dati restano in un file sul tuo PC. Icone: Material Icons di Google (MUI), licenza Apache 2.0. Codice: github.com/IzaPandah/rustyplanner, licenza GPL-3.0."); wrap: word-wrap; color: Theme.text; }
                     if root.dialog == "about": AboutSlint { height: 150px; }
                     if root.asks: HorizontalLayout { spacing: 8px; VerticalLayout { alignment: center; Icon { size: 24px; source: @image-url("icons/warning.svg"); tint: Theme.orange; } } Label { text: root.dialog == "conflict" ? @tr("Questo testo è cambiato mentre scrivevi") : root.dialog == "lost" ? @tr("La voce non esiste più") : @tr("C'è del testo non salvato"); font-size: Theme.fs + 5px; font-weight: 700; horizontal-stretch: 1; } }

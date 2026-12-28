@@ -1,6 +1,6 @@
 # RustyPlanner
 
-Local, single-file planner for software projects: a native Windows app plus an MCP server, so AI agents can work on the same plan under your control. Rust, Slint, SQLite. No account, no telemetry, no network connections.
+Local, single-file planner for software projects: a native Windows app plus an MCP server, so AI agents can work on the same plan under your control. Rust, Slint, SQLite. No account, no telemetry. The only network access is the optional update check.
 
 ![RustyPlanner](assets/screenshot.png)
 
@@ -17,10 +17,22 @@ Local, single-file planner for software projects: a native Windows app plus an M
 
 Windows 10/11 x64. Download the installer from [Releases](https://github.com/IzaPandah/rustyplanner/releases), or build from source.
 
-- The installer is unsigned, so SmartScreen may warn.
-- Everything lives in the folder you choose; data goes in its `dati` subfolder. Uninstalling keeps your data unless you say otherwise.
-- The UI starts in Italian. For English: **Impostazioni > Generale > Lingua**.
+- The installer has no Windows code-signing certificate, so SmartScreen may warn.
+- Everything lives in the folder you choose; data goes in its `data` subfolder. Uninstalling keeps your data unless you say otherwise.
+- Installer and UI start in English. Italian: **Settings > General > Language**.
 - Closing the window hides it in the tray. To quit: right-click the tray icon > Exit.
+
+### Updates
+
+On first start the app asks whether it may check for updates; the default is off. If you accept, it asks the GitHub API for the latest release once a day, sending nothing about your projects. Nothing is downloaded or installed until you click. Change it in **Settings > About**.
+
+Each release ships a `.minisig` file. The app refuses an installer whose [minisign](https://jedisct1.github.io/minisign/) signature or version does not match. The public key is in `crates/app/src/update.rs`; to check by hand:
+
+```powershell
+minisign -Vm RustyPlanner-Setup-0.1.1.exe -P RWR7SAXBV9M/fazAcb4NVxemqP726FlVzaEYYWzsSVE6AwGR9EZb82bj
+```
+
+Updates back up your data first, then restart the app. Version 0.1.0 has no update check: install the next version over it once. Copies not placed by the installer only open the download page. Forks should change the repository and key in `update.rs`.
 
 ## Build
 
@@ -52,10 +64,12 @@ Only Windows is supported and tested.
 | Location | Used when |
 |---|---|
 | `--db <file>` | passed to either executable |
-| `dati\planner.db` next to the executables | the `dati` folder exists (installed or portable) |
+| `data\planner.db` next to the executables | the `data` folder exists (installed or portable) |
 | `%USERPROFILE%\LocalPlanner\planner.db` | otherwise |
 
-For a portable copy, create an empty `dati` folder next to the executables. The app reopens the last workspace you used. Per-machine settings are in `impostazioni.json` beside the default database; AI permissions are stored in the database itself.
+For a portable copy, create an empty `data` folder next to the executables. The app reopens the last workspace you used. Per-machine settings are in `settings.json` beside the default database; AI permissions are stored in the database itself.
+
+Data created by 0.1.0 keeps its old names (`dati`, `impostazioni.json`) and is used where it is.
 
 SQLite runs in WAL mode: quit the app before copying the file by hand, or use **File > Backup**.
 
@@ -68,7 +82,7 @@ SQLite runs in WAL mode: quit the app before copying the file by hand, or use **
   "mcpServers": {
     "planner": {
       "command": "C:\\Program Files\\RustyPlanner\\planner-mcp.exe",
-      "args": ["--db", "C:\\Program Files\\RustyPlanner\\dati\\planner.db"]
+      "args": ["--db", "C:\\Program Files\\RustyPlanner\\data\\planner.db"]
     }
   }
 }

@@ -7,6 +7,7 @@ pub mod markdown;
 mod prefs;
 mod settings;
 mod theme;
+mod update;
 mod win;
 
 use notify::Watcher;
@@ -102,6 +103,7 @@ pub struct App {
     known: HashSet<i64>,
     /// Ultimo giorno che conta come "in scadenza".
     soon_by: String,
+    update: update::Update,
 }
 
 type Shared = Rc<RefCell<App>>;
@@ -902,7 +904,7 @@ impl App {
             }
             asked.iter().for_each(|p| mcp_stop(&path, *p, false));
             if left == 0 && !saving {
-                let _ = slint::quit_event_loop();
+                with_app(|a| a.finish());
                 return;
             }
             // Non si termina nulla con la forza: decide l'utente.
@@ -938,6 +940,10 @@ impl App {
     fn apply_lang(&mut self) {
         let code = self.prefs.text("lang");
         set_lang(&code);
+        // Anche il server MCP risponde in questa lingua. Se il file non si può scrivere, pazienza.
+        if self.db.setting("lang").is_ok_and(|l| l.as_deref().unwrap_or("en") != code) {
+            let _ = self.db.set_setting("lang", &code);
+        }
         let _ = slint::select_bundled_translation(if lang() == "en" { "en" } else { "" });
         // Elenchi e testi già pronti nella lingua di prima.
         self.proposals_of = None;
@@ -1450,9 +1456,7 @@ impl App {
                             "delete" => self.command(&what, id, &text, sel)?,
                             "quit" if self.may_close() => self.close(),
                             "quit" => {}
-                            "quit-now" => {
-                                let _ = slint::quit_event_loop();
-                            }
+                            "quit-now" => self.finish()?,
                             "outside" | "link" => self.doc_command(&what, id, &text)?,
                             w if w.starts_with("doc-") => self.doc_command(w, id, &text)?,
                             _ => self.settings_command(&what, id, &text)?,
@@ -1501,6 +1505,7 @@ impl App {
             "open" if !self.drafts.is_empty() => return bad(tr!("c'è del testo non salvato: salvalo o scartalo prima di cambiare workspace")),
             "open" => {
                 self.open_db(Path::new(text))?;
+                self.apply_lang();
                 remember(Path::new(text));
             }
             "backup" => {
@@ -1512,8 +1517,10 @@ impl App {
                 std::fs::write(text, data).map_err(|e| Error::Msg(tr!("esportazione: {}", e)))?;
                 self.say(&tr!("Esportato: {}", text), false);
             }
+            w if w.starts_with("update-") => self.update_command(w)?,
             "quit" => {
                 self.quitting = true;
+                self.update.launch = None;
                 if self.may_close() {
                     let names: Vec<String> = mcp_running(self.db.path()).into_iter().map(|m| if m.client.is_empty() { tr!("client senza nome") } else { m.client }).collect();
                     let mut text = tr!("Le modifiche sono salvate.");
@@ -1585,8 +1592,13 @@ fn mcp_json(db: &Path) -> String {
     serde_json::to_string_pretty(&v).expect("json")
 }
 
+/// Accanto al workspace predefinito. Se c'è solo il file col nome della 0.1.0, si continua con quello.
+fn beside(name: &str, old: &str) -> PathBuf {
+    let (new, old) = (default_db_path().with_file_name(name), default_db_path().with_file_name(old));
+    if !new.exists() && old.exists() { old } else { new }
+}
 fn last_file() -> PathBuf {
-    default_db_path().with_file_name("ultimo-workspace.txt")
+    beside("last-workspace.txt", "ultimo-workspace.txt")
 }
 fn remember(p: &Path) {
     // Se non si riesce a scrivere, al prossimo avvio si apre il workspace predefinito.
@@ -1746,10 +1758,12 @@ pub fn create(db: Db, prefs: Prefs) -> std::result::Result<Main, Box<dyn std::er
         quit_timer: Timer::default(),
         known: HashSet::new(),
         soon_by: String::new(),
+        update: Default::default(),
     };
     ui.set_rows(app.rows.clone().into());
     ui.set_side(app.side.clone().into());
     ui.set_tabs(app.tabs.clone().into());
+    ui.set_version(s(env!("CARGO_PKG_VERSION")));
     ui.set_db_path(s(path.to_string_lossy().as_ref()));
     ui.set_mcp_json(s(mcp_json(&path)));
     app.apply_lang();
@@ -1840,13 +1854,14 @@ pub fn create(db: Db, prefs: Prefs) -> std::result::Result<Main, Box<dyn std::er
 }
 
 pub fn run() -> std::result::Result<(), Box<dyn std::error::Error>> {
+    set_lang("en");
     let mut args = std::env::args_os().skip(1);
     let path = match (args.next(), args.next()) {
         (Some(a), Some(p)) if a == "--db" => PathBuf::from(p),
         (None, _) => std::fs::read_to_string(last_file()).map(PathBuf::from).ok().filter(|p| p.is_file()).unwrap_or_else(default_db_path),
         _ => return Err(tr!("uso: planner [--db file]").into()),
     };
-    let prefs = Prefs::load(Some(default_db_path().with_file_name("impostazioni.json")));
+    let prefs = Prefs::load(Some(beside("settings.json", "impostazioni.json")));
     set_lang(&prefs.text("lang"));
     let window = prefs.on("remember_window").then(|| prefs.raw("window").clone()).unwrap_or_default();
     // Un solo planner per volta: se ce n'è già uno, anche nascosto, torna davanti quello.
@@ -1888,6 +1903,7 @@ pub fn run() -> std::result::Result<(), Box<dyn std::error::Error>> {
     Timer::single_shot(Duration::from_secs(2), || with_app(|a| a.notify_due()));
     with_app(|a| {
         a.tray = Some(tray);
+        a.start_updates();
         a.refresh_mcp();
         if a.prefs.on("auto_backup") {
             let (db, dir, keep) = (a.db.path().to_owned(), a.backup_dir(), a.prefs.num("keep") as usize);

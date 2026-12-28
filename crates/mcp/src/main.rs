@@ -144,7 +144,7 @@ impl Planner {
         // Un panico in una chiamata precedente non lascia transazioni aperte: si riparte.
         let mut db = self.db.lock().unwrap_or_else(|e| e.into_inner());
         let out = (|| {
-            set_lang(db.setting("lang")?.as_deref().unwrap_or("it"));
+            set_lang(db.setting("lang")?.as_deref().unwrap_or("en"));
             if db.ai_rules()?.access == Access::Off {
                 return Err(planner_core::Error::Msg(tr!("accesso delle AI spento nelle impostazioni del planner")));
             }
@@ -326,7 +326,7 @@ fn run() -> std::result::Result<(), Box<dyn std::error::Error>> {
     }
     let db = Db::open(&path)?;
     // Anche gli errori sui parametri della prima chiamata escono nella lingua scelta.
-    set_lang(db.setting("lang")?.as_deref().unwrap_or("it"));
+    set_lang(db.setting("lang")?.as_deref().unwrap_or("en"));
     mcp_stop(&path, std::process::id(), false);
     let report = Arc::new(Mutex::new(McpReport::new(&path).ok()));
     let status = report.clone();
@@ -353,6 +353,7 @@ fn run() -> std::result::Result<(), Box<dyn std::error::Error>> {
 }
 
 fn main() {
+    set_lang("en");
     // stdout è riservato al protocollo: gli errori vanno su stderr.
     if let Err(e) = run() {
         eprintln!("planner-mcp: {e}");
